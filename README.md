@@ -4,7 +4,7 @@ Track Santa's Christmas Eve flight from Home Assistant. The integration polls Go
 
 ## Install
 
-1. In HACS, open the menu > **Custom repositories**, add `https://github.com/ShaunLWM/ha-santa-tracker` with type **Integration**, then download **Santa Tracker**.
+1. In HACS, open the menu > **Custom repositories**, add `https://github.com/tinyjettyapps/santa-tracker-home-assistant` with type **Integration**, then download **Santa Tracker**.
 2. Restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and pick **Santa Tracker**.
 

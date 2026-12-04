@@ -4,10 +4,10 @@
   "codeowners": ["@ShaunLWM"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
-  "documentation": "https://github.com/ShaunLWM/ha-santa-tracker",
+  "documentation": "https://github.com/tinyjettyapps/santa-tracker-home-assistant",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/ShaunLWM/ha-santa-tracker/issues",
+  "issue_tracker": "https://github.com/tinyjettyapps/santa-tracker-home-assistant/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.3.0"
