@@ -1,0 +1,33 @@
+Santa Tracker for Home Assistant
+Copyright 2026 Shaun Lim. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project bundles third-party material:
+
+1. Google Santa Tracker artwork
+   Files: frontend/assets/sleigh/*.svg, frontend/assets/sleigh/effects.svg,
+          frontend/assets/sleigh/chimney0.gif, frontend/assets/sleigh/chimney1.gif,
+          frontend/assets/northpole.png, frontend/assets/marker.png
+   (and the copies of these files inside custom_components/santa_tracker/www/)
+   Source: https://github.com/google/santa-tracker-web
+           commit 2abbe519a55bd4d4a451e9281950d8642e1f6567, static/img/sleigh/ and static/img/tracker/
+   Copyright Google LLC. Licensed under Creative Commons Attribution 4.0 International
+   (https://creativecommons.org/licenses/by/4.0/).
+   Modifications: none. Files are redistributed unaltered.
+
+   The card's colours, panel styling, sleigh animation timing, heading-to-direction mapping,
+   presents interpolation and route time skew are reimplemented from santa-tracker-web source
+   code, Copyright Google LLC, licensed under the Apache License, Version 2.0.
+
+2. Natural Earth
+   Files: frontend/assets/world.svg, frontend/assets/labels.json (derived)
+   Source: https://github.com/nvkelso/natural-earth-vector
+           commit ca96624a56bd078437bca8184e78163e5039ad19, geojson/ne_50m_admin_0_countries.geojson
+   Natural Earth data is in the public domain (https://www.naturalearthdata.com/about/terms-of-use/).
+   Modifications: simplified with mapshaper (30%, keep-shapes), projected to Web Mercator,
+   small rings removed, coordinates rounded. Built by scripts/fetch_assets.sh.
+
+3. Route data
+   Santa's route and timing are fetched at runtime from Google's public Santa Tracker API
+   (santa-api.appspot.com). No route data is bundled.
+
+This project is not affiliated with or endorsed by Google.
