@@ -1,0 +1,1 @@
+"""The Santa Tracker integration."""

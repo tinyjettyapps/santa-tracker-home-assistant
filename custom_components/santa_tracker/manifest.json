@@ -1,0 +1,14 @@
+{
+  "domain": "santa_tracker",
+  "name": "Santa Tracker",
+  "codeowners": ["@ShaunLWM"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/ShaunLWM/ha-santa-tracker",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/ShaunLWM/ha-santa-tracker/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
