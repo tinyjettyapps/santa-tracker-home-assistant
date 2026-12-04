@@ -35,3 +35,11 @@ export function toScreen(p: Point, cam: Camera, w: number, h: number): Point {
     y: (p.y - cam.cy) * cam.scale + h / 2,
   };
 }
+
+export function lerpCamera(a: Camera, b: Camera, t: number): Camera {
+  return {
+    cx: a.cx + (nearestWrapX(b.cx, a.cx) - a.cx) * t,
+    cy: a.cy + (b.cy - a.cy) * t,
+    scale: a.scale * (b.scale / a.scale) ** t,
+  };
+}

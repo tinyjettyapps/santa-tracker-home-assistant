@@ -16,3 +16,4 @@ PRESENTS_TRANSIT: Final = 0.3
 PRESENTS_IN_CITY: Final = 0.7
 FALLBACK_DURATION_MS: Final = 90_000_000
 TRAIL_LENGTH: Final = 20
+ASSETS_URL: Final = "/santa_tracker/assets"
