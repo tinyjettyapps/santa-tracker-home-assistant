@@ -7,6 +7,7 @@ import type { ClockAttr, LatLng, LegState, Status, StopAttr } from "./core/types
 import type { Hass, SantaEntityIds } from "./entities";
 
 export type CameraMode = "world" | "follow";
+export type Scene = "village" | "map";
 export type RecentStop = { city: string; lat: number; lng: number };
 
 export type Snapshot = {
@@ -38,6 +39,7 @@ export type PanelModel =
 
 export type FrameView = {
   status: Snapshot["status"];
+  scene: Scene;
   camera: CameraMode;
   leg: LegState;
   trail: LatLng[];
@@ -109,12 +111,13 @@ function panelFor(snap: Snapshot, leg: LegState, santaMs: number, realMs: number
   };
 }
 
-export function frameView(snap: Snapshot, realMs: number): FrameView {
+export function frameView(snap: Snapshot, realMs: number, opts: { villageOnly?: boolean } = {}): FrameView {
   const santaMs = santaNow(snap.clock, realMs);
   const leg = legState(snap.from, snap.to, santaMs);
   const live = snap.status === "flying" || snap.status === "at_stop";
   return {
     status: snap.status,
+    scene: opts.villageOnly || snap.status === "pre_flight" ? "village" : "map",
     camera: live ? "follow" : "world",
     leg,
     trail: live ? [[leg.lat, leg.lng], ...snap.recent.map((s): LatLng => [s.lat, s.lng])] : [],

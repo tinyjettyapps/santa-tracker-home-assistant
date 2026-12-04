@@ -1,6 +1,6 @@
 # Santa Tracker for Home Assistant
 
-Track Santa's Christmas Eve flight from Home Assistant. The integration polls Google's public Santa Tracker route, exposes sensors you can automate on, and serves one dashboard card that shows the sleigh flying over a world map with the green stats panel.
+Track Santa's Christmas Eve flight from Home Assistant. The integration polls Google's public Santa Tracker route, exposes sensors you can automate on, and serves one dashboard card. Before takeoff the card shows an animated Santa's Village with a countdown; once Santa leaves, it follows the sleigh over a world map with the green stats panel.
 
 ## Install
 
@@ -16,11 +16,15 @@ The integration registers the card's JavaScript as a frontend module itself. No 
 type: custom:santa-tracker-card
 ```
 
-The card has no options. It finds the integration's entities on its own and uses `zone.home` for the home pin and distance.
+The card finds the integration's entities on its own and uses `zone.home` for the home pin and distance.
 
-| Status | Map | Panel |
+| Option | Default | Description |
 |---|---|---|
-| Preparing | World view, sleigh parked on the North Pole | Takeoff countdown, distance from home |
+| `village_only` | `false` | Always show Santa's Village, including during the flight. The panel still shows live stats. Also available in the visual editor as **Always show Santa's Village**. |
+
+| Status | Scene | Panel |
+|---|---|---|
+| Preparing | Santa's Village, elves riding through the square | Takeoff countdown, distance from home |
 | Flying | Follows the sleigh, flight trail behind it | Arrival at home, gifts delivered, location, next stop countdown |
 | Delivering | Follows Santa at the chimney | Same, with the current stop and departure countdown |
 | Landed | World view, sleigh back at the North Pole | Total gifts delivered |
@@ -89,8 +93,8 @@ The built card in `custom_components/santa_tracker/www/` is committed so HACS ca
 
 ## Credits
 
-- Sleigh, chimney, North Pole cloud and marker artwork are from [Google Santa Tracker](https://github.com/google/santa-tracker-web), Copyright Google LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), redistributed unmodified.
-- Panel styling, sleigh animation timing, heading-to-direction mapping and presents interpolation are reimplemented from santa-tracker-web source code, Copyright Google LLC, Apache License 2.0.
+- Sleigh, chimney, North Pole cloud, marker and Santa's Village artwork are from [Google Santa Tracker](https://github.com/google/santa-tracker-web), Copyright Google LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), redistributed unmodified.
+- Panel styling, sleigh animation timing, heading-to-direction mapping, presents interpolation and the village scene's layout and elf animations are reimplemented from santa-tracker-web source code, Copyright Google LLC, Apache License 2.0.
 - Map data from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Route data is fetched at runtime from Google's public Santa Tracker API. None is bundled.
 

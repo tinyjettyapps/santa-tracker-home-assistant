@@ -6,10 +6,12 @@ This project bundles third-party material:
 1. Google Santa Tracker artwork
    Files: frontend/assets/sleigh/*.svg, frontend/assets/sleigh/effects.svg,
           frontend/assets/sleigh/chimney0.gif, frontend/assets/sleigh/chimney1.gif,
-          frontend/assets/northpole.png, frontend/assets/marker.png
+          frontend/assets/northpole.png, frontend/assets/marker.png,
+          frontend/assets/village/*.svg
    (and the copies of these files inside custom_components/santa_tracker/www/)
    Source: https://github.com/google/santa-tracker-web
-           commit 2abbe519a55bd4d4a451e9281950d8642e1f6567, static/img/sleigh/ and static/img/tracker/
+           commit 2abbe519a55bd4d4a451e9281950d8642e1f6567, static/img/sleigh/, static/img/tracker/
+           and static/scenes/modvil/img/village/
    Copyright Google LLC. Licensed under Creative Commons Attribution 4.0 International
    (https://creativecommons.org/licenses/by/4.0/).
    Modifications: none. Files are redistributed unaltered.
@@ -17,6 +19,12 @@ This project bundles third-party material:
    The card's colours, panel styling, sleigh animation timing, heading-to-direction mapping,
    presents interpolation and route time skew are reimplemented from santa-tracker-web source
    code, Copyright Google LLC, licensed under the Apache License, Version 2.0.
+
+   The village scene's markup, layout and elf animations (frontend/src/components/santa-village.ts,
+   frontend/src/styles/village-*.ts) are ported from static/scenes/modvil/elements/modvil-village.js,
+   modvil-village.scss and sass/layer2-4.scss, Copyright Google LLC, Apache License, Version 2.0.
+   Modifications: converted to Lit styles on a fixed 2040x1050 stage scaled to the card; weather,
+   audio, header, retro link and the mobile layout variant removed.
 
 2. Natural Earth
    Files: frontend/assets/world.svg, frontend/assets/labels.json (derived)

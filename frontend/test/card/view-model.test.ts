@@ -35,6 +35,19 @@ describe("frameView", () => {
     expect(view.camera).toBe("world");
   });
 
+  it("shows the village before takeoff", () => {
+    const view = frameView(snap({ status: "pre_flight", from: null, to: TAKEOFF_STOP }), TAKEOFF - 60_000);
+    expect(view.scene).toBe("village");
+  });
+
+  it("shows the map while flying", () => {
+    expect(frameView(snap(), midLeg).scene).toBe("map");
+  });
+
+  it("keeps the village while flying when the card is village only", () => {
+    expect(frameView(snap(), midLeg, { villageOnly: true }).scene).toBe("village");
+  });
+
   it("interpolates presents between stops", () => {
     const view = frameView(snap(), midLeg);
     expect(view.leg.presents).toBeGreaterThan(PROVIDENIYA.presents_delivered);

@@ -14,7 +14,7 @@ TMP="$ROOT/.tmp/assets"
 SANTA="https://raw.githubusercontent.com/google/santa-tracker-web/$SANTA_SHA/static/img"
 NE="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/$NE_SHA/geojson/ne_50m_admin_0_countries.geojson"
 
-mkdir -p "$ASSETS/sleigh" "$TMP"
+mkdir -p "$ASSETS/sleigh" "$ASSETS/village" "$TMP"
 
 fetch() { curl -fsSL --retry 3 -o "$2" "$1"; }
 
@@ -28,6 +28,12 @@ for file in effects.svg chimney0.gif chimney1.gif; do
 done
 fetch "$SANTA/tracker/northpole.png" "$ASSETS/northpole.png"
 fetch "$SANTA/tracker/marker.png" "$ASSETS/marker.png"
+VILLAGE="https://raw.githubusercontent.com/google/santa-tracker-web/$SANTA_SHA/static/scenes/modvil/img/village"
+for name in 1 2 3 4 elf-glitch-front elfbike1 elfbike2 elfbike3 elfbike4 elfbike5 elfbike6 elfboard1 elfboard2 \
+  elfchair elfchair-wheel elfski1 elfski2 snowman-build-bottom snowman-build-top tree tree-elf \
+  waterspout-bottom waterspout-top; do
+  fetch "$VILLAGE/$name.svg" "$ASSETS/village/$name.svg"
+done
 
 [ -s "$TMP/countries.geojson" ] || fetch "$NE" "$TMP/countries.geojson"
 pnpm dlx mapshaper@0.6 "$TMP/countries.geojson" \

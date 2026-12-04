@@ -1,8 +1,8 @@
 /*!
 * Santa Tracker card for Home Assistant. Copyright 2026 Shaun Lim. Apache-2.0.
-* Sleigh, chimney, North Pole and marker art: Copyright Google LLC, CC BY 4.0
+* Sleigh, chimney, North Pole, marker and village art: Copyright Google LLC, CC BY 4.0
 * (https://github.com/google/santa-tracker-web), served unmodified from ./assets/.
-* Panel styling, sleigh animation, heading mapping and route math reimplemented from
+* Panel styling, sleigh animation, village scene, heading mapping and route math reimplemented from
 * santa-tracker-web, Copyright Google LLC, Apache-2.0.
 * Map data: Natural Earth (public domain). Bundles Lit, Copyright Google LLC, BSD-3-Clause.
 * Not affiliated with or endorsed by Google. See NOTICE in the repository.
@@ -578,78 +578,88 @@ async function Le(e) {
 	if (!t.ok) throw Error(`${e}: HTTP ${t.status}`);
 	return t;
 }
-var Re = Ie(async () => new DOMParser().parseFromString(await (await Le("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), ze = Ie(async () => await (await Le("labels.json")).json()), z = [84.6, 168], B = .3, Be = .7, V = 1024, Ve = 85, He = 65, Ue = 80, We = 64;
-function H(e, t) {
-	let n = Math.max(-85, Math.min(Ve, e)) * Math.PI / 180;
+var Re = Ie(async () => new DOMParser().parseFromString(await (await Le("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), ze = Ie(async () => await (await Le("labels.json")).json()), z = [84.6, 168], Be = .3, Ve = .7, B = 1024, He = 85, Ue = 65, We = 80, Ge = 64;
+function V(e, t) {
+	let n = Math.max(-85, Math.min(He, e)) * Math.PI / 180;
 	return {
-		x: (t + 180) / 360 * V,
-		y: V / 2 - V / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
+		x: (t + 180) / 360 * B,
+		y: B / 2 - B / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
 	};
 }
-function Ge(e, t, n) {
-	let r = e / V;
+function Ke(e, t, n) {
+	let r = e / B;
 	return {
-		cx: H(0, n).x,
-		cy: H(Ue, 0).y + t / 2 / r,
+		cx: V(0, n).x,
+		cy: V(We, 0).y + t / 2 / r,
 		scale: r
 	};
 }
-function Ke(e, t, n, r) {
-	if (!n || n.top >= t / 2 + r.halfH || n.right <= e / 2 - r.halfW) return 0;
-	let i = Math.min((n.right + e) / 2, e - r.halfW);
-	return Math.max(0, i - e / 2);
+var qe = {
+	x: 0,
+	y: 0
+};
+function Je(e, t, n, r) {
+	if (!n || n.top >= t / 2 + r.halfH || n.right <= e / 2 - r.halfW) return qe;
+	let i = Math.min((n.right + e) / 2, e - r.halfW), a = {
+		x: Math.max(0, i - e / 2),
+		y: 0
+	};
+	return i - r.halfW >= n.right || n.top < 2 * r.halfH ? a : {
+		x: 0,
+		y: n.top / 2 - t / 2
+	};
 }
-function qe(e, t, n, r, i = 0) {
-	let { x: a, y: o } = H(n, r), s = e / (He / 360 * V);
+function Ye(e, t, n, r, i = qe) {
+	let { x: a, y: o } = V(n, r), s = e / (Ue / 360 * B);
 	return {
-		cx: a - i / s,
-		cy: o,
+		cx: a - i.x / s,
+		cy: o - i.y / s,
 		scale: s
 	};
 }
-function Je(e, t) {
-	return e + Math.round((t - e) / V) * V;
+function Xe(e, t) {
+	return e + Math.round((t - e) / B) * B;
 }
-function U(e, t, n, r) {
+function H(e, t, n, r) {
 	return {
-		x: (Je(e.x, t.cx) - t.cx) * t.scale + n / 2,
+		x: (Xe(e.x, t.cx) - t.cx) * t.scale + n / 2,
 		y: (e.y - t.cy) * t.scale + r / 2
 	};
 }
-function Ye(e, t, n) {
+function Ze(e, t, n) {
 	return {
-		cx: e.cx + (Je(t.cx, e.cx) - e.cx) * n,
+		cx: e.cx + (Xe(t.cx, e.cx) - e.cx) * n,
 		cy: e.cy + (t.cy - e.cy) * n,
 		scale: e.scale * (t.scale / e.scale) ** n
 	};
 }
-function Xe(e, t, n, r) {
-	let i = U(H(...z), e, t, n);
+function Qe(e, t, n, r) {
+	let i = H(V(...z), e, t, n);
 	return r ? {
 		x: i.x,
-		y: Math.max(i.y, We)
+		y: Math.max(i.y, Ge)
 	} : i;
 }
 // src/core/labels.ts
-var Ze = 256, Qe = {
+var $e = 256, et = {
 	country: 6.2,
 	ocean: 8
-}, $e = 14, et = 4;
-function tt(e) {
-	return Math.log2(V * e.scale / Ze);
+}, tt = 14, nt = 4;
+function rt(e) {
+	return Math.log2(B * e.scale / $e);
 }
-var nt = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
-function rt(e, t, n, r) {
-	let i = tt(t), a = [], o = [];
+var it = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
+function at(e, t, n, r) {
+	let i = rt(t), a = [], o = [];
 	for (let s of e) {
 		if (s.min > i) continue;
-		let { x: e, y: c } = U(H(s.lat, s.lng), t, n, r), l = s.name.length * Qe[s.kind] / 2 + et, u = {
+		let { x: e, y: c } = H(V(s.lat, s.lng), t, n, r), l = s.name.length * et[s.kind] / 2 + nt, u = {
 			left: e - l,
 			right: e + l,
-			top: c - $e / 2,
-			bottom: c + $e / 2
+			top: c - tt / 2,
+			bottom: c + tt / 2
 		};
-		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => nt(e, u)) || (o.push(u), a.push({
+		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => it(e, u)) || (o.push(u), a.push({
 			...s,
 			x: e,
 			y: c
@@ -658,66 +668,66 @@ function rt(e, t, n, r) {
 	return a;
 }
 // src/core/geo.ts
-var it = 6378.137, W = (e) => e * Math.PI / 180, G = (e) => e * 180 / Math.PI;
-function at(e, t, n) {
+var ot = 6378.137, U = (e) => e * Math.PI / 180, W = (e) => e * 180 / Math.PI;
+function st(e, t, n) {
 	let r = n - t;
 	return ((e - t) % r + r) % r + t;
 }
-function ot([e, t], [n, r]) {
-	let [i, a] = [W(e), W(n)], o = i - a, s = W(t) - W(r);
+function ct([e, t], [n, r]) {
+	let [i, a] = [U(e), U(n)], o = i - a, s = U(t) - U(r);
 	return 2 * Math.asin(Math.sqrt(Math.sin(o / 2) ** 2 + Math.cos(i) * Math.cos(a) * Math.sin(s / 2) ** 2));
 }
-function st([e, t], [n, r]) {
-	let [i, a] = [W(e), W(n)], o = W(r) - W(t);
-	return at(G(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
+function lt([e, t], [n, r]) {
+	let [i, a] = [U(e), U(n)], o = U(r) - U(t);
+	return st(W(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
 }
-function ct(e, t, n) {
-	let r = ot(e, t), i = Math.sin(r);
+function ut(e, t, n) {
+	let r = ct(e, t), i = Math.sin(r);
 	if (i < 1e-6) return e;
 	let [a, o, s, c] = [
-		W(e[0]),
-		W(e[1]),
-		W(t[0]),
-		W(t[1])
+		U(e[0]),
+		U(e[1]),
+		U(t[0]),
+		U(t[1])
 	], l = Math.sin((1 - n) * r) / i, u = Math.sin(n * r) / i, d = l * Math.cos(a) * Math.cos(o) + u * Math.cos(s) * Math.cos(c), f = l * Math.cos(a) * Math.sin(o) + u * Math.cos(s) * Math.sin(c), ee = l * Math.sin(a) + u * Math.sin(s);
-	return [G(Math.atan2(ee, Math.sqrt(d * d + f * f))), G(Math.atan2(f, d))];
+	return [W(Math.atan2(ee, Math.sqrt(d * d + f * f))), W(Math.atan2(f, d))];
 }
-function lt(e, t) {
-	return ot(e, t) * it;
+function dt(e, t) {
+	return ct(e, t) * ot;
 }
-var ut = 12;
-function dt(e) {
+var ft = 12;
+function pt(e) {
 	let t = [];
 	for (let n of e) {
 		let e = t.at(-1);
 		t.push(e ? {
-			x: n.x + Math.round((e.x - n.x) / V) * V,
+			x: n.x + Math.round((e.x - n.x) / B) * B,
 			y: n.y
 		} : n);
 	}
 	return t;
 }
-function ft(e, t, n, r, i) {
-	let a = dt(Array.from({ length: 13 }, (n, r) => {
-		let [i, a] = ct(e, t, r / ut);
-		return H(i, a);
-	})), o = U(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
+function mt(e, t, n, r, i) {
+	let a = pt(Array.from({ length: 13 }, (n, r) => {
+		let [i, a] = ut(e, t, r / ft);
+		return V(i, a);
+	})), o = H(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
 	return a.map((e, t) => {
 		let a = (e.x - n.cx) * n.scale + r / 2 + o, s = (e.y - n.cy) * n.scale + i / 2;
 		return `${t ? "L" : "M"}${a.toFixed(1)},${s.toFixed(1)}`;
 	}).join("");
 }
-function pt(e, t, n, r) {
+function ht(e, t, n, r) {
 	return e.slice(0, 21).flatMap((i, a) => {
 		let o = e[a + 1];
 		return !o || a >= 20 ? [] : [{
-			d: ft(i, o, t, n, r),
+			d: mt(i, o, t, n, r),
 			opacity: 1 - a / 20
 		}];
 	});
 }
 // src/styles/map-styles.ts
-var mt = o`
+var gt = o`
   :host {
     position: absolute;
     inset: 0;
@@ -779,20 +789,20 @@ var mt = o`
     border-radius: 4px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   }
-`, ht = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", gt = [
-	-V,
+`, _t = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", vt = [
+	-B,
 	0,
-	V
-], K = (e) => L({ transform: `translate(${e.x}px, ${e.y}px)` }), _t = class extends I {
+	B
+], G = (e) => L({ transform: `translate(${e.x}px, ${e.y}px)` }), yt = class extends I {
 	constructor(...e) {
 		super(...e), this.camera = {
-			cx: V / 2,
-			cy: V / 2,
+			cx: B / 2,
+			cy: B / 2,
 			scale: 1
 		}, this.width = 0, this.height = 0, this.home = null, this.trail = [], this.recentStops = [], this.nextStop = null, this.showTrail = !1, this.land = "", this.labels = [];
 	}
 	static {
-		this.styles = mt;
+		this.styles = gt;
 	}
 	static {
 		this.properties = {
@@ -812,7 +822,7 @@ var mt = o`
 		super.connectedCallback(), Re().then((e) => this.land = e, console.error), ze().then((e) => this.labels = e, console.error);
 	}
 	screen(e, t) {
-		return U(H(e, t), this.camera, this.width, this.height);
+		return H(V(e, t), this.camera, this.width, this.height);
 	}
 	render() {
 		let { camera: e, width: t, height: n } = this, r = `translate(${t / 2} ${n / 2}) scale(${e.scale}) translate(${-e.cx} ${-e.cy})`;
@@ -829,32 +839,32 @@ var mt = o`
             vector-effect="non-scaling-stroke"
           ></path>
         </defs>
-        <g transform=${r}>${gt.map((e) => ye`<use href="#land" x=${e}></use>`)}</g>
+        <g transform=${r}>${vt.map((e) => ye`<use href="#land" x=${e}></use>`)}</g>
         ${this.showTrail ? this.renderTrail() : k}
       </svg>
-      ${rt(this.labels, e, t, n).map((e) => D`<span class="label ${e.kind}" style=${K(e)}>${e.name}</span>`)}
+      ${at(this.labels, e, t, n).map((e) => D`<span class="label ${e.kind}" style=${G(e)}>${e.name}</span>`)}
       ${this.showTrail ? this.renderMarkers() : k}
-      <img class="cloud" src=${R("northpole.png")} style=${K(Xe(e, t, n, !this.showTrail))} alt="" />
+      <img class="cloud" src=${R("northpole.png")} style=${G(Qe(e, t, n, !this.showTrail))} alt="" />
       ${this.renderHome()}
     `;
 	}
 	renderTrail() {
-		return pt(this.trail, this.camera, this.width, this.height).map((e) => ye`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
+		return ht(this.trail, this.camera, this.width, this.height).map((e) => ye`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
 	}
 	renderMarkers() {
 		let e = this.nextStop;
-		return D`${this.recentStops.map((e) => D`<img class="marker" src=${R("marker.png")} style=${K(this.screen(e.lat, e.lng))} alt="" />`)}
-    ${e ? D`<span class="next" style=${K(this.screen(e.lat, e.lng))}>${e.city}</span>` : k}`;
+		return D`${this.recentStops.map((e) => D`<img class="marker" src=${R("marker.png")} style=${G(this.screen(e.lat, e.lng))} alt="" />`)}
+    ${e ? D`<span class="next" style=${G(this.screen(e.lat, e.lng))}>${e.city}</span>` : k}`;
 	}
 	renderHome() {
-		return this.home ? D`<svg class="pin" width="20" height="26" viewBox="0 0 8 9" style=${K(this.screen(...this.home))}>
-      <path d=${ht} fill="#db4437"></path>
+		return this.home ? D`<svg class="pin" width="20" height="26" viewBox="0 0 8 9" style=${G(this.screen(...this.home))}>
+      <path d=${_t} fill="#db4437"></path>
     </svg>` : k;
 	}
 };
-customElements.get("santa-map") || customElements.define("santa-map", _t);
+customElements.get("santa-map") || customElements.define("santa-map", yt);
 // src/styles/panel-styles.ts
-var vt = o`
+var bt = o`
   :host {
     display: block;
     width: 232px;
@@ -939,9 +949,9 @@ var vt = o`
       display: none;
     }
   }
-`, yt = D`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
-  <path d=${ht} fill="#FFFEAB" />
-</svg>`, bt = D`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+`, xt = D`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
+  <path d=${_t} fill="#FFFEAB" />
+</svg>`, St = D`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
   <path
     d="M0.599609 8.59996H3.19961C4.19961 8.59996 4.99961 7.39995 4.99961 5.99995V5.29996C4.99961 3.89996 5.79961 2.69995 6.79961 2.69995H9.09961"
     stroke="#FFFEAB"
@@ -949,13 +959,13 @@ var vt = o`
     stroke-miterlimit="10"
   />
   <path d="M8.39941 5.29996L12.8994 2.69995L8.39941 0.199951V5.29996Z" fill="#FFFEAB" />
-</svg>`, q = (e, t, n = "") => D`<h1 class=${n}>${e}</h1>
-    <h2 class=${n}>${t}</h2>`, xt = class extends I {
+</svg>`, K = (e, t, n = "") => D`<h1 class=${n}>${e}</h1>
+    <h2 class=${n}>${t}</h2>`, Ct = class extends I {
 	constructor(...e) {
 		super(...e), this.model = { kind: "unavailable" };
 	}
 	static {
-		this.styles = vt;
+		this.styles = bt;
 	}
 	static {
 		this.properties = { model: { attribute: !1 } };
@@ -968,22 +978,22 @@ var vt = o`
 		switch (e.kind) {
 			case "unavailable": return D`<h2 class="message">Santa's signal is lost</h2>`;
 			case "pre_flight": return D`<div class="grow">
-          ${e.takeoffIn === null ? k : q("Takeoff in", e.takeoffIn)}
-          ${e.distance === null ? k : q("Distance from home", e.distance)}
+          ${e.takeoffIn === null ? k : K("Takeoff in", e.takeoffIn)}
+          ${e.distance === null ? k : K("Distance from home", e.distance)}
         </div>`;
-			case "landed": return D`<div class="grow">${q("Gifts delivered", e.gifts)}</div>
+			case "landed": return D`<div class="grow">${K("Gifts delivered", e.gifts)}</div>
           <hr />
           <h2>See you next year</h2>`;
 			case "live": return D`<div class="grow">
-            ${e.arrival === null ? k : q("Arrival", e.arrival, "wide")}
-            ${q("Gifts delivered", e.gifts)}
-            ${q("Current location", e.distance ? `${e.location} · ${e.distance}` : e.location, "wide")}
+            ${e.arrival === null ? k : K("Arrival", e.arrival, "wide")}
+            ${K("Gifts delivered", e.gifts)}
+            ${K("Current location", e.distance ? `${e.location} · ${e.distance}` : e.location, "wide")}
           </div>
           <hr />
           <div class="sides grow">
             <div>
               <h1>${e.atStop ? "Current stop" : "Next stop"}</h1>
-              <div class="icon">${e.atStop ? yt : bt}<h2>${e.stop}</h2></div>
+              <div class="icon">${e.atStop ? xt : St}<h2>${e.stop}</h2></div>
             </div>
             <div>
               <h1>${e.atStop ? "Departing in" : "Arriving in"}</h1>
@@ -993,9 +1003,9 @@ var vt = o`
 		}
 	}
 };
-customElements.get("santa-panel") || customElements.define("santa-panel", xt);
+customElements.get("santa-panel") || customElements.define("santa-panel", Ct);
 // src/core/direction.ts
-var St = [
+var wt = [
 	"n",
 	"ne",
 	"e",
@@ -1004,14 +1014,14 @@ var St = [
 	"sw",
 	"w",
 	"nw"
-], Ct = 22.5;
-function wt(e) {
+], Tt = 22.5;
+function Et(e) {
 	if (Number.isNaN(e)) return "s";
-	let t = ((e + Ct) % 360 + 360) % 360;
-	return St[Math.floor(t / 360 * St.length)];
+	let t = ((e + Tt) % 360 + 360) % 360;
+	return wt[Math.floor(t / 360 * wt.length)];
 }
 // src/styles/sleigh-styles.ts
-var Tt = o`
+var Dt = o`
   :host {
     display: block;
     pointer-events: none;
@@ -1095,12 +1105,12 @@ var Tt = o`
     90% { transform: translateY(4px); }
     100% { transform: translateY(0); }
   }
-`, J = (e) => `url("${R(e)}")`, Et = class extends I {
+`, q = (e) => `url("${R(e)}")`, Ot = class extends I {
 	constructor(...e) {
 		super(...e), this.heading = 0, this.status = "pre_flight";
 	}
 	static {
-		this.styles = Tt;
+		this.styles = Dt;
 	}
 	static {
 		this.properties = {
@@ -1110,22 +1120,445 @@ var Tt = o`
 	}
 	render() {
 		if (this.status === "at_stop") return D`<div id="outer">
-        <div class="presents" style=${L({ backgroundImage: J(`sleigh/chimney${Math.floor(Math.abs(this.heading) % 2)}.gif`) })}></div>
+        <div class="presents" style=${L({ backgroundImage: q(`sleigh/chimney${Math.floor(Math.abs(this.heading) % 2)}.gif`) })}></div>
       </div>`;
-		let e = this.status === "flying", t = e ? wt(this.heading) : "s", n = (e) => D`<div class=${e} style=${L({ backgroundImage: J(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
+		let e = this.status === "flying", t = e ? Et(this.heading) : "s", n = (e) => D`<div class=${e} style=${L({ backgroundImage: q(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
 		return D`<div id="outer">
-      <div class="sleigh ${e ? "flying" : ""}" style=${L({ "--effects": J("sleigh/effects.svg") })}>
+      <div class="sleigh ${e ? "flying" : ""}" style=${L({ "--effects": q("sleigh/effects.svg") })}>
         ${n("back")} ${n("santa")} ${n("front")}
       </div>
     </div>`;
 	}
 };
-customElements.get("santa-sleigh") || customElements.define("santa-sleigh", Et);
-// src/entities.ts
-var Dt = "santa_tracker";
-function Ot(e) {
+customElements.get("santa-sleigh") || customElements.define("santa-sleigh", Ot);
+// src/core/village.ts
+var J = {
+	w: 2040,
+	h: 1050
+}, kt = {
+	x: 1020,
+	y: 650
+}, At = (e, t, n) => Math.min(n, Math.max(t, e));
+function jt(e, t) {
+	let n = Math.max(e / J.w, t / J.h);
+	return {
+		scale: n,
+		x: At(e / 2 - kt.x * n, e - J.w * n, 0),
+		y: At(t / 2 - kt.y * n, t - J.h * n, 0)
+	};
+}
+// src/styles/village-styles.ts
+var Mt = o`
+  :host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #fff8bd;
+  }
+  .stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2040px;
+    height: 1050px;
+    transform-origin: 0 0;
+    background: linear-gradient(180deg, #00c1f2 0%, #b4e5e6 17.71%, #fff8bd 41.67%);
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    background: transparent center bottom / 2040px no-repeat;
+    overflow: hidden;
+  }
+  .layer div {
+    background-repeat: no-repeat;
+  }
+  .layer1 { background-image: var(--img-1); }
+  .layer2 { background-image: var(--img-2); }
+  .layer3 { background-image: var(--img-3); }
+  .layer4 { background-image: var(--img-4); }
+
+  .elfski1,
+  .elfski2 {
+    position: absolute;
+    width: 58px;
+    height: 67px;
+    animation: elfski 5000ms infinite linear forwards;
+  }
+  .elfski1 { top: 130px; left: calc(50% + 1040px); background-image: var(--img-elfski1); }
+  .elfski2 { top: 110px; left: calc(50% + 1050px); background-image: var(--img-elfski2); animation-delay: 80ms; }
+  @keyframes elfski {
+    0% { transform: translate3d(0, 0, 0) rotateZ(10deg); }
+    30% { transform: translate3d(-500px, 20px, 0) rotateZ(0deg); }
+    40% { transform: translate3d(-750px, 190px, 0) rotateZ(0deg); }
+    50% { transform: translate3d(-1000px, 260px, 0) rotateZ(10deg); }
+    100% { transform: translate3d(-2150px, 260px, 0) rotateZ(10deg); }
+  }
+
+  .waterspout { position: absolute; width: 117px; height: 132px; left: calc(50% - 55px); top: 607px; overflow: hidden; }
+  .waterspout-bottom {
+    position: absolute; width: 9px; height: 79px; left: 53px; top: 54px;
+    background-image: var(--img-waterspout-bottom);
+    animation: waterspout-bottom 5000ms infinite ease-in-out;
+  }
+  .waterspout-top {
+    position: absolute; width: 116px; height: 82px; left: 0; top: 0;
+    background-image: var(--img-waterspout-top);
+    animation: waterspout-top 5000ms infinite ease-in-out;
+  }
+  @keyframes waterspout-bottom {
+    0%, 100% { transform: translate3d(0, 130px, 0) scale(0.6); }
+    30%, 80% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes waterspout-top {
+    0%, 100% { transform: translate3d(0, 145px, 0) scale(0, 0) rotateZ(5deg); }
+    33%, 50%, 70% { transform: translate3d(0, 0, 0) scale(1, 1) rotateZ(-5deg); }
+    40%, 60%, 80% { transform: translate3d(0, 5px, 0) scale(1, 1) rotateZ(5deg); }
+  }
+
+  .snowman-build { position: absolute; width: 122px; height: 188px; left: calc(50% + 20px); top: 807px; }
+  .snowman-build-bottom,
+  .snowman-build-top { position: absolute; inset: 0; background-size: contain; }
+  .snowman-build-bottom { background-image: var(--img-snowman-build-bottom); }
+  .snowman-build-top {
+    background-image: var(--img-snowman-build-top);
+    animation: heavy-snow 7000ms infinite ease-in-out;
+  }
+  @keyframes heavy-snow {
+    0%, 100% { transform: translate3d(0, 3px, 0) rotateZ(0deg); }
+    50% { transform: translate3d(-20px, 11px, 0) rotateZ(-30deg); }
+  }
+
+  .peekaboo { position: absolute; top: 619px; left: calc(50% - 506px); width: 108px; height: 161px; }
+  .peekaboo-elf {
+    position: absolute; width: 73px; height: 95px; top: 11px; background-size: contain;
+    background-image: var(--img-tree-elf);
+    animation: peekaboo 8000ms infinite ease-in-out;
+  }
+  .peekaboo-tree {
+    position: absolute; width: 98px; height: 161px; left: 12px; background-size: contain;
+    background-image: var(--img-tree);
+  }
+  @keyframes peekaboo {
+    0%, 50%, 100% { transform: translate3d(20px, 28px, 0) rotateZ(39deg); }
+    10% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+    60% { transform: translate3d(53px, 0, 0) rotateZ(40deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage *,
+    .stage *::after {
+      animation-play-state: paused !important;
+    }
+  }
+`, Nt = o`
+  .elfbike1, .elfbike2, .elfbike3, .elfbike4, .elfbike5, .elfbike6, .elfchair, .elfboard1, .elfboard2 {
+    position: absolute;
+    animation-duration: 14s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  .elfbike1 { width: 80px; height: 94px; left: calc(50% + -165px); top: 590px; background-image: var(--img-elfbike1); animation-name: elfbike1; }
+  .elfbike2 { width: 77px; height: 78px; left: calc(50% + -85px); top: 580px; background-image: var(--img-elfbike2); animation-name: elfbike2; }
+  .elfbike3 { width: 81px; height: 93px; left: calc(50% + 243px); top: 580px; background-image: var(--img-elfbike3); animation-name: elfbike3; }
+  .elfbike4 { width: 104px; height: 113px; left: calc(50% + 15px); top: 540px; background-image: var(--img-elfbike4); animation-name: elfbike4; }
+  .elfbike5 { width: 103px; height: 120px; left: calc(50% + 125px); top: 560px; background-image: var(--img-elfbike5); animation-name: elfbike5; }
+  .elfbike6 { width: 104px; height: 119px; left: calc(50% + -265px); top: 550px; background-image: var(--img-elfbike6); animation-name: elfbike6; }
+  .elfchair { width: 97px; height: 77px; left: calc(50% + 392px); top: 620px; background-image: var(--img-elfchair); animation-name: elfchair; }
+  .elfboard1 { width: 72px; height: 108px; left: calc(50% + 449px); top: 636px; background-image: var(--img-elfboard1); animation-name: elfboard1; }
+  .elfboard2 { width: 65px; height: 94px; left: calc(50% + 545px); top: 624px; background-image: var(--img-elfboard2); animation-name: elfboard2; }
+  .elfchair::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 40px;
+    width: 30px;
+    height: 30px;
+    background-image: var(--img-elfchair-wheel);
+    animation: wheel 500ms infinite linear;
+  }
+  @keyframes wheel {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes elfbike1 {
+    0% { transform: translate3d(-945px, -145px, 0) rotateZ(20deg); }
+    10% { transform: translate3d(-945px, -145px, 0) rotateZ(20deg); }
+    25% { transform: translate3d(-425px, 25px, 0) rotateZ(-10deg); }
+    50% { transform: translate3d(335px, -15px, 0) rotateZ(10deg); }
+    65% { transform: translate3d(745px, 75px, 0) rotateZ(30deg); }
+    90% { transform: translate3d(1005px, 465px, 0) rotateZ(50deg); }
+    100% { transform: translate3d(1005px, 465px, 0) rotateZ(50deg); }
+  }
+  @keyframes elfbike2 {
+    0% { transform: translate3d(-1015px, -45px, 0) rotateZ(15deg); }
+    16% { transform: translate3d(-1015px, -45px, 0) rotateZ(15deg); }
+    33% { transform: translate3d(-495px, 55px, 0) rotateZ(2deg); }
+    49% { transform: translate3d(115px, -35px, 0) rotateZ(2deg); }
+    62% { transform: translate3d(465px, -25px, 0) rotateZ(12deg); }
+    85% { transform: translate3d(875px, 485px, 0) rotateZ(52deg); }
+    100% { transform: translate3d(875px, 485px, 0) rotateZ(52deg); }
+  }
+  @keyframes elfbike3 {
+    0% { transform: translate3d(-1355px, -56px, 0) rotateZ(5deg); }
+    14% { transform: translate3d(-1355px, -56px, 0) rotateZ(5deg); }
+    32% { transform: translate3d(-695px, 50px, 0) rotateZ(-5deg); }
+    50% { transform: translate3d(-205px, -3px, 0) rotateZ(3deg); }
+    65% { transform: translate3d(275px, 47px, 0) rotateZ(13deg); }
+    90% { transform: translate3d(685px, 477px, 0) rotateZ(33deg); }
+    100% { transform: translate3d(685px, 477px, 0) rotateZ(33deg); }
+  }
+  @keyframes elfbike4 {
+    0% { transform: translate3d(-1135px, -75px, 0) rotateZ(15deg); }
+    26% { transform: translate3d(-1135px, -75px, 0) rotateZ(15deg); }
+    48% { transform: translate3d(-655px, 55px, 0) rotateZ(-5deg); }
+    70% { transform: translate3d(-35px, -35px, 0) rotateZ(2deg); }
+    84% { transform: translate3d(435px, 65px, 0) rotateZ(2deg); }
+    99% { transform: translate3d(1015px, 515px, 0) rotateZ(42deg); }
+    100% { transform: translate3d(1015px, 515px, 0) rotateZ(42deg); }
+  }
+  @keyframes elfbike5 {
+    0% { transform: translate3d(-1255px, -65px, 0) rotateZ(2deg); }
+    20% { transform: translate3d(-1255px, -65px, 0) rotateZ(2deg); }
+    40% { transform: translate3d(-615px, 15px, 0) rotateZ(2deg); }
+    60% { transform: translate3d(-45px, -15px, 0) rotateZ(0deg); }
+    75% { transform: translate3d(445px, 15px, 0) rotateZ(18deg); }
+    95% { transform: translate3d(715px, 505px, 0) rotateZ(29deg); }
+    100% { transform: translate3d(715px, 505px, 0) rotateZ(29deg); }
+  }
+  @keyframes elfbike6 {
+    0% { transform: translate3d(-865px, -115px, 0) rotateZ(19deg); }
+    20% { transform: translate3d(-865px, -115px, 0) rotateZ(19deg); }
+    45% { transform: translate3d(-245px, 65px, 0) rotateZ(-1deg); }
+    65% { transform: translate3d(325px, -45px, 0) rotateZ(3deg); }
+    80% { transform: translate3d(785px, 65px, 0) rotateZ(16deg); }
+    97% { transform: translate3d(1215px, 515px, 0) rotateZ(36deg); }
+    100% { transform: translate3d(1215px, 515px, 0) rotateZ(36deg); }
+  }
+  @keyframes elfchair {
+    0% { transform: translate3d(-1555px, -165px, 0) rotateZ(0deg); }
+    1% { transform: translate3d(-1555px, -165px, 0) rotateZ(0deg); }
+    15% { transform: translate3d(-965px, 35px, 0) rotate(-6deg); }
+    40% { transform: translate3d(-25px, -45px, 0) rotate(-6deg); }
+    47% { transform: translate3d(204px, 35px, 0) rotate(8deg); }
+    65% { transform: translate3d(534px, 435px, 0) rotate(15deg); }
+    100% { transform: translate3d(534px, 435px, 0) rotate(15deg); }
+  }
+  @keyframes elfboard1 {
+    0% { transform: translate3d(-1555px, -175px, 0) rotateZ(5deg); }
+    6% { transform: translate3d(-1555px, -175px, 0) rotateZ(5deg); }
+    25% { transform: translate3d(-935px, -15px, 0) rotateZ(-15deg); }
+    47.5% { transform: translate3d(-215px, -115px, 0) rotateZ(15deg); }
+    60% { transform: translate3d(150px, 0, 0) rotateZ(-5deg); }
+    72% { transform: translate3d(305px, 415px, 0) rotateZ(5deg); }
+    100% { transform: translate3d(305px, 415px, 0) rotateZ(5deg); }
+  }
+  @keyframes elfboard2 {
+    0% { transform: translate3d(-1650px, -150px, 0) rotateZ(5deg); }
+    4% { transform: translate3d(-1650px, -150px, 0) rotateZ(5deg); }
+    20% { transform: translate3d(-1060px, -10px, 0) rotateZ(-15deg); }
+    40% { transform: translate3d(-500px, -50px, 0) rotateZ(15deg); }
+    55% { transform: translate3d(0, 0, 0) rotateZ(-5deg); }
+    70% { transform: translate3d(410px, 430px, 0) rotateZ(5deg); }
+    100% { transform: translate3d(410px, 430px, 0) rotateZ(5deg); }
+  }
+`, Pt = o`
+  .elf-glitch {
+    position: absolute;
+    width: 84px;
+    height: 133px;
+    left: calc(50% - 477px);
+    top: 494px;
+  }
+  .elf-glitch div {
+    position: absolute;
+    inset: 0;
+    background-image: var(--img-elf-glitch-front);
+    background-size: cover;
+    transform: translate3d(0, 0, 0);
+  }
+  .elf-glitch div:nth-child(3) {
+    background-color: rgba(255, 255, 255, 0.2);
+    background-blend-mode: overlay;
+    opacity: 0;
+  }
+  .elf-glitch.glitch div:nth-child(2) {
+    transform: translate3d(3px, 0, 0);
+    animation: glitch-anim-1-horizontal 3s infinite linear alternate;
+  }
+  .elf-glitch.glitch div:nth-child(3) {
+    opacity: 1;
+    transform: translate3d(-3px, 0, 0);
+    animation: glitch-anim-2-horizontal 3s infinite linear alternate;
+  }
+  .elf-glitch.glitch div:nth-child(4) {
+    transform: translate3d(0, -7px, 0) scale3d(-1, -1, 1);
+    animation: glitch-anim-3-horizontal 3s infinite linear alternate;
+  }
+  @keyframes glitch-anim-1-horizontal {
+    0% { clip-path: polygon(0 2%, 100% 2%, 100% 5%, 0 5%); }
+    10% { clip-path: polygon(0 15%, 100% 15%, 100% 15%, 0 15%); }
+    20% { clip-path: polygon(0 10%, 100% 10%, 100% 20%, 0 20%); }
+    30% { clip-path: polygon(0 1%, 100% 1%, 100% 2%, 0 2%); }
+    40% { clip-path: polygon(0 33%, 100% 33%, 100% 33%, 0 33%); }
+    50% { clip-path: polygon(0 44%, 100% 44%, 100% 44%, 0 44%); }
+    60% { clip-path: polygon(0 50%, 100% 50%, 100% 20%, 0 20%); }
+    70% { clip-path: polygon(0 70%, 100% 70%, 100% 70%, 0 70%); }
+    80% { clip-path: polygon(0 80%, 100% 80%, 100% 80%, 0 80%); }
+    90% { clip-path: polygon(0 50%, 100% 50%, 100% 55%, 0 55%); }
+    100% { clip-path: polygon(0 70%, 100% 70%, 100% 80%, 0 80%); }
+  }
+  @keyframes glitch-anim-2-horizontal {
+    0% { clip-path: polygon(0 25%, 100% 25%, 100% 30%, 0 30%); }
+    15% { clip-path: polygon(0 3%, 100% 3%, 100% 3%, 0 3%); }
+    22% { clip-path: polygon(0 5%, 100% 5%, 100% 20%, 0 20%); }
+    31% { clip-path: polygon(0 20%, 100% 20%, 100% 20%, 0 20%); }
+    45% { clip-path: polygon(0 40%, 100% 40%, 100% 40%, 0 40%); }
+    51% { clip-path: polygon(0 52%, 100% 52%, 100% 59%, 0 59%); }
+    63% { clip-path: polygon(0 60%, 100% 60%, 100% 60%, 0 60%); }
+    76% { clip-path: polygon(0 75%, 100% 75%, 100% 75%, 0 75%); }
+    81% { clip-path: polygon(0 65%, 100% 65%, 100% 40%, 0 40%); }
+    94% { clip-path: polygon(0 45%, 100% 45%, 100% 50%, 0 50%); }
+    100% { clip-path: polygon(0 14%, 100% 14%, 100% 33%, 0 33%); }
+  }
+  @keyframes glitch-anim-3-horizontal {
+    0% { clip-path: polygon(0 1%, 100% 1%, 100% 3%, 0 3%); }
+    5% { clip-path: polygon(0 10%, 100% 10%, 100% 9%, 0 9%); }
+    10% { clip-path: polygon(0 5%, 100% 5%, 100% 6%, 0 6%); }
+    25% { clip-path: polygon(0 20%, 100% 20%, 100% 20%, 0 20%); }
+    27% { clip-path: polygon(0 10%, 100% 10%, 100% 10%, 0 10%); }
+    30% { clip-path: polygon(0 30%, 100% 30%, 100% 25%, 0 25%); }
+    33% { clip-path: polygon(0 15%, 100% 15%, 100% 16%, 0 16%); }
+    37% { clip-path: polygon(0 40%, 100% 40%, 100% 39%, 0 39%); }
+    40% { clip-path: polygon(0 20%, 100% 20%, 100% 21%, 0 21%); }
+    45% { clip-path: polygon(0 60%, 100% 60%, 100% 55%, 0 55%); }
+    50% { clip-path: polygon(0 30%, 100% 30%, 100% 31%, 0 31%); }
+    53% { clip-path: polygon(0 70%, 100% 70%, 100% 69%, 0 69%); }
+    57% { clip-path: polygon(0 40%, 100% 40%, 100% 41%, 0 41%); }
+    60% { clip-path: polygon(0 80%, 100% 80%, 100% 75%, 0 75%); }
+    65% { clip-path: polygon(0 50%, 100% 50%, 100% 51%, 0 51%); }
+    70% { clip-path: polygon(0 90%, 100% 90%, 100% 90%, 0 90%); }
+    73% { clip-path: polygon(0 60%, 100% 60%, 100% 60%, 0 60%); }
+    80% { clip-path: polygon(0 100%, 100% 100%, 100% 99%, 0 99%); }
+    100% { clip-path: polygon(0 70%, 100% 70%, 100% 71%, 0 71%); }
+  }
+`, Ft = [
+	"1",
+	"2",
+	"3",
+	"4",
+	"elf-glitch-front",
+	"elfbike1",
+	"elfbike2",
+	"elfbike3",
+	"elfbike4",
+	"elfbike5",
+	"elfbike6",
+	"elfboard1",
+	"elfboard2",
+	"elfchair",
+	"elfchair-wheel",
+	"elfski1",
+	"elfski2",
+	"snowman-build-bottom",
+	"snowman-build-top",
+	"tree",
+	"tree-elf",
+	"waterspout-bottom",
+	"waterspout-top"
+], It = 5e3, Lt = 1e4, Rt = Object.fromEntries(Ft.map((e) => [`--img-${e}`, `url("${R(`village/${e}.svg`)}")`])), zt = [
+	"elfbike4",
+	"elfbike6",
+	"elfbike2",
+	"elfbike3",
+	"elfbike5",
+	"elfbike1",
+	"elfchair",
+	"elfboard1",
+	"elfboard2"
+], Bt = class extends I {
+	constructor(...e) {
+		super(...e), this.width = 0, this.height = 0, this.glitch = !1;
+	}
+	static {
+		this.styles = [
+			Mt,
+			Nt,
+			Pt
+		];
+	}
+	static {
+		this.properties = {
+			width: { attribute: !1 },
+			height: { attribute: !1 },
+			glitch: { state: !0 }
+		};
+	}
+	connectedCallback() {
+		super.connectedCallback(), this.scheduleGlitch();
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), window.clearTimeout(this.timer), this.timer = void 0;
+	}
+	scheduleGlitch() {
+		this.timer = window.setTimeout(() => {
+			this.glitch = !this.glitch, this.scheduleGlitch();
+		}, this.glitch ? It : Lt);
+	}
+	render() {
+		let e = jt(this.width, this.height);
+		return D`<div class="stage" style=${L({
+			...Rt,
+			transform: `translate(${e.x}px, ${e.y}px) scale(${e.scale})`
+		})}>
+      <div class="layer layer1"></div>
+      <div class="layer layer2">
+        <div class="elfski1"></div>
+        <div class="elfski2"></div>
+      </div>
+      <div class="layer layer3">
+        <div class="elf-glitch ${this.glitch ? "glitch" : ""}">
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        ${zt.map((e) => D`<div class=${e}></div>`)}
+      </div>
+      <div class="layer layer4">
+        <div class="peekaboo">
+          <div class="peekaboo-elf"></div>
+          <div class="peekaboo-tree"></div>
+        </div>
+        <div class="waterspout">
+          <div class="waterspout-bottom"></div>
+          <div class="waterspout-top"></div>
+        </div>
+        <div class="snowman-build">
+          <div class="snowman-build-bottom"></div>
+          <div class="snowman-build-top"></div>
+        </div>
+      </div>
+    </div>`;
+	}
+};
+customElements.get("santa-village") || customElements.define("santa-village", Bt);
+// src/config.ts
+function Vt(e) {
+	return { villageOnly: (typeof e == "object" && e ? e : {}).village_only === !0 };
+}
+var Ht = {
+	schema: [{
+		name: "village_only",
+		selector: { boolean: {} }
+	}],
+	computeLabel: () => "Always show Santa's Village",
+	computeHelper: () => "Show the village scene all year, including during Santa's flight"
+}, Ut = "santa_tracker";
+function Wt(e) {
 	let t = {};
-	for (let n of Object.values(e.entities)) n?.platform === Dt && n.translation_key && (t[n.translation_key] = n.entity_id);
+	for (let n of Object.values(e.entities)) n?.platform === Ut && n.translation_key && (t[n.translation_key] = n.entity_id);
 	let { status: n, location: r } = t;
 	return n && r ? {
 		...t,
@@ -1134,7 +1567,7 @@ function Ot(e) {
 	} : null;
 }
 // src/styles/card-styles.ts
-var kt = o`
+var Gt = o`
   :host {
     display: block;
     height: 100%;
@@ -1173,12 +1606,12 @@ var kt = o`
   }
 `;
 // src/core/clock.ts
-function At(e, t) {
+function Kt(e, t) {
 	return Math.round(e.virtual_anchor_ms + (t + e.offset_ms - e.real_anchor_ms) * e.speed);
 }
 // src/core/leg.ts
-var jt = (e) => Math.min(1, Math.max(0, e)), Mt = (e, t, n) => t === e ? 1 : (n - e) / (t - e), Nt = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
-function Pt(e, t, n) {
+var qt = (e) => Math.min(1, Math.max(0, e)), Jt = (e, t, n) => t === e ? 1 : (n - e) / (t - e), Yt = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
+function Xt(e, t, n) {
 	if (t === null) {
 		let t = e ?? {
 			lat: z[0],
@@ -1200,9 +1633,9 @@ function Pt(e, t, n) {
 		heading: 0,
 		presents: 0
 	};
-	let r = st(Y(e), Y(t)), i = (n) => Math.round(Nt(e.presents_delivered, t.presents_delivered, n));
+	let r = lt(Y(e), Y(t)), i = (n) => Math.round(Yt(e.presents_delivered, t.presents_delivered, n));
 	if (n >= t.arrival) {
-		let e = B + jt(Mt(t.arrival, t.departure, n)) * Be;
+		let e = Be + qt(Jt(t.arrival, t.departure, n)) * Ve;
 		return {
 			status: "at_stop",
 			lat: t.lat,
@@ -1211,81 +1644,81 @@ function Pt(e, t, n) {
 			presents: i(e)
 		};
 	}
-	let a = jt(Mt(e.departure, t.arrival, n)), [o, s] = ct(Y(e), Y(t), a);
+	let a = qt(Jt(e.departure, t.arrival, n)), [o, s] = ut(Y(e), Y(t), a);
 	return {
 		status: "flying",
 		lat: o,
 		lng: s,
 		heading: r,
-		presents: i(a * B)
+		presents: i(a * Be)
 	};
 }
 // src/core/format.ts
-var X = 6e4, Z = 60 * X, Ft = 24 * Z, It = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
-function Lt(e) {
+var X = 6e4, Z = 60 * X, Zt = 24 * Z, Qt = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+function $t(e) {
 	if (e >= Z) {
 		let t = Math.round(e / (Z / 2)), n = Math.floor(t / 2);
-		return `about ${t % 2 ? `${n}½ hours` : It(n, "hour")}`;
+		return `about ${t % 2 ? `${n}½ hours` : Qt(n, "hour")}`;
 	}
-	return e < X ? "less than a minute" : `about ${It(Math.round(e / X), "minute")}`;
+	return e < X ? "less than a minute" : `about ${Qt(Math.round(e / X), "minute")}`;
 }
 var Q = (e) => String(e).padStart(2, "0");
-function Rt(e) {
+function en(e) {
 	let t = Math.max(0, Math.floor(e / 1e3)), [n, r, i, a] = [
 		Math.floor(t / 86400),
 		Math.floor(t / 3600) % 24,
 		Math.floor(t / 60) % 60,
 		t % 60
 	];
-	return e >= Ft ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
+	return e >= Zt ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
 }
 function $(e, t) {
 	return new Intl.NumberFormat(t, { maximumFractionDigits: 0 }).format(e);
 }
-function zt(e, t) {
+function tn(e, t) {
 	return `${$(e, t)} km`;
 }
 // src/view-model.ts
-var Bt = [
+var nn = [
 	"pre_flight",
 	"flying",
 	"at_stop",
 	"landed"
-], Vt = 6e5, Ht = {
+], rn = 6e5, an = {
 	offset_ms: 0,
 	real_anchor_ms: 0,
 	virtual_anchor_ms: 0,
 	speed: 1
-}, Ut = (e) => typeof e == "object" && !!e, Wt = (e) => Ut(e) ? e : null;
-function Gt(e, t) {
+}, on = (e) => typeof e == "object" && !!e, sn = (e) => on(e) ? e : null;
+function cn(e, t) {
 	let n = t ? Date.parse(e.states[t]?.state ?? "") : NaN;
 	return Number.isNaN(n) ? null : n;
 }
-function Kt(e) {
+function ln(e) {
 	let t = e.states["zone.home"]?.attributes, [n, r] = [t?.latitude, t?.longitude];
 	return typeof n == "number" && typeof r == "number" ? [n, r] : null;
 }
-function qt(e, t) {
-	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = Bt.includes(n) && Ut(r?.clock);
+function un(e, t) {
+	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = nn.includes(n) && on(r?.clock);
 	return {
 		status: i ? n : "unavailable",
-		from: Wt(r?.from_stop),
-		to: Wt(r?.to_stop),
+		from: sn(r?.from_stop),
+		to: sn(r?.to_stop),
 		recent: Array.isArray(r?.recent_stops) ? r.recent_stops : [],
-		clock: i ? r?.clock : Ht,
-		home: Kt(e),
-		homeArrivalMs: Gt(e, t?.arrival_at_home),
-		takeoffMs: Gt(e, t?.takeoff),
+		clock: i ? r?.clock : an,
+		home: ln(e),
+		homeArrivalMs: cn(e, t?.arrival_at_home),
+		takeoffMs: cn(e, t?.takeoff),
 		locale: e.locale?.language
 	};
 }
-function Jt(e, t, n, r) {
-	let { to: i, home: a, locale: o } = e, s = a ? zt(lt(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
+function dn(e, t, n, r) {
+	let { to: i, home: a, locale: o } = e, s = a ? tn(dt(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
 	switch (e.status) {
 		case "unavailable": return { kind: "unavailable" };
 		case "pre_flight": return {
 			kind: "pre_flight",
-			takeoffIn: e.takeoffMs === null ? null : Rt(e.takeoffMs - r),
+			takeoffIn: e.takeoffMs === null ? null : en(e.takeoffMs - r),
 			distance: s
 		};
 		case "landed": return {
@@ -1297,42 +1730,48 @@ function Jt(e, t, n, r) {
 	return {
 		kind: "live",
 		atStop: l,
-		arrival: u > Vt ? `Santa will arrive in ${Lt(u)}` : null,
+		arrival: u > rn ? `Santa will arrive in ${$t(u)}` : null,
 		gifts: $(t.presents, o),
 		stop: i ? `${i.city}, ${i.region}` : "",
-		countdown: i ? Rt(c(l ? i.departure : i.arrival)) : "",
+		countdown: i ? en(c(l ? i.departure : i.arrival)) : "",
 		location: l && i ? `${i.city}, ${i.region}` : "In flight",
 		distance: s
 	};
 }
-function Yt(e, t) {
-	let n = At(e.clock, t), r = Pt(e.from, e.to, n), i = e.status === "flying" || e.status === "at_stop";
+function fn(e, t, n = {}) {
+	let r = Kt(e.clock, t), i = Xt(e.from, e.to, r), a = e.status === "flying" || e.status === "at_stop";
 	return {
 		status: e.status,
-		camera: i ? "follow" : "world",
-		leg: r,
-		trail: i ? [[r.lat, r.lng], ...e.recent.map((e) => [e.lat, e.lng])] : [],
-		panel: Jt(e, r, n, t)
+		scene: n.villageOnly || e.status === "pre_flight" ? "village" : "map",
+		camera: a ? "follow" : "world",
+		leg: i,
+		trail: a ? [[i.lat, i.lng], ...e.recent.map((e) => [e.lat, e.lng])] : [],
+		panel: dn(e, i, r, t)
 	};
 }
 // src/santa-tracker-card.ts
-var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
+var pn = 1200, mn = 1e3, hn = 22, gn = {
 	halfW: 48,
 	halfH: 42
-}, en = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, tn = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, nn = class extends I {
+}, _n = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, vn = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, yn = class extends I {
 	constructor(...e) {
-		super(...e), this.ids = null, this.size = {
+		super(...e), this.config = Vt(void 0), this.ids = null, this.size = {
 			w: 0,
 			h: 0
 		}, this.resize = new ResizeObserver(() => this.measure()), this.onVisibility = () => this.requestUpdate();
 	}
 	static {
-		this.styles = kt;
+		this.styles = Gt;
 	}
 	set hass(e) {
-		this.ids = Ot(e), this.snap = qt(e, this.ids), this.requestUpdate();
+		this.ids = Wt(e), this.snap = un(e, this.ids), this.requestUpdate();
 	}
-	setConfig() {}
+	setConfig(e) {
+		this.config = Vt(e), this.requestUpdate();
+	}
+	static getConfigForm() {
+		return Ht;
+	}
 	getCardSize() {
 		return 6;
 	}
@@ -1363,27 +1802,27 @@ var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
 	scheduleTick() {
 		if (this.cancelTick(), document.hidden || !this.isConnected || !this.view) return;
 		let e = () => this.requestUpdate();
-		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, Zt);
+		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, mn);
 	}
 	willUpdate() {
 		if (!this.snap || !this.ids) {
 			this.view = void 0;
 			return;
 		}
-		let e = Date.now(), t = Yt(this.snap, e);
+		let e = Date.now(), t = fn(this.snap, e, this.config);
 		this.view = t;
 		let { w: n, h: r } = this.size;
-		if (!n || !r) {
-			this.camera = void 0;
+		if (!n || !r || t.scene === "village") {
+			this.mode = this.tween = void 0, this.camera = void 0;
 			return;
 		}
-		let i = t.camera === "follow" ? qe(n, r, t.leg.lat, t.leg.lng, Ke(n, r, this.panelBox, $t)) : Ge(n, r, this.snap.home?.[1] ?? 0);
-		this.mode && this.mode !== t.camera && this.camera && !tn() && (this.tween = {
+		let i = t.camera === "follow" ? Ye(n, r, t.leg.lat, t.leg.lng, Je(n, r, this.panelBox, gn)) : Ke(n, r, this.snap.home?.[1] ?? 0);
+		this.mode && this.mode !== t.camera && this.camera && !vn() && (this.tween = {
 			from: this.camera,
 			start: e
 		}), this.mode = t.camera;
-		let a = this.tween ? (e - this.tween.start) / Xt : 1;
-		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ye(this.tween.from, i, en(a)) : i;
+		let a = this.tween ? (e - this.tween.start) / pn : 1;
+		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ze(this.tween.from, i, _n(a)) : i;
 	}
 	firstUpdated() {
 		this.observeRoot();
@@ -1420,10 +1859,13 @@ var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
 	renderContent() {
 		let { view: e, camera: t, snap: n } = this;
 		if (!this.ids || !n) return D`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
-		if (!e || !t || !this.size.w) return D``;
-		let { w: r, h: i } = this.size, a = e.camera === "follow", o = a ? U(H(e.leg.lat, e.leg.lng), t, r, i) : Xe(t, r, i, !0), s = a ? o : {
+		let { w: r, h: i } = this.size;
+		if (e?.scene === "village" && r) return D`<santa-village .width=${r} .height=${i}></santa-village>
+        <santa-panel .model=${e.panel}></santa-panel>`;
+		if (!e || !t || !r) return D``;
+		let a = e.camera === "follow", o = a ? H(V(e.leg.lat, e.leg.lng), t, r, i) : Qe(t, r, i, !0), s = a ? o : {
 			x: o.x,
-			y: o.y - Qt
+			y: o.y - hn
 		};
 		return D`
       <santa-map
@@ -1445,10 +1887,10 @@ var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
     `;
 	}
 };
-customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", nn), window.customCards ??= [], window.customCards.push({
+customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", yn), window.customCards ??= [], window.customCards.push({
 	type: "santa-tracker-card",
 	name: "Santa Tracker",
 	description: "Follow Santa's sleigh around the world on Christmas Eve.",
 	preview: !0
 }));
-export { nn as SantaTrackerCard };
+export { yn as SantaTrackerCard };

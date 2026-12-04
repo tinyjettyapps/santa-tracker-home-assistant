@@ -7,6 +7,8 @@ import { styleMap } from "lit/directives/style-map.js";
 import "./components/santa-map";
 import "./components/santa-panel";
 import "./components/santa-sleigh";
+import "./components/santa-village";
+import { CONFIG_FORM, parseConfig, type CardConfig } from "./config";
 import {
   cloudPoint,
   followCamera,
@@ -35,6 +37,7 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 export class SantaTrackerCard extends LitElement {
   static styles = cardStyles;
 
+  private config: CardConfig = parseConfig(undefined);
   private ids: SantaEntityIds | null = null;
   private snap?: Snapshot;
   private view?: FrameView;
@@ -54,7 +57,14 @@ export class SantaTrackerCard extends LitElement {
     this.requestUpdate();
   }
 
-  setConfig(): void {}
+  setConfig(config: unknown): void {
+    this.config = parseConfig(config);
+    this.requestUpdate();
+  }
+
+  static getConfigForm() {
+    return CONFIG_FORM;
+  }
 
   getCardSize(): number {
     return 6;
@@ -122,10 +132,11 @@ export class SantaTrackerCard extends LitElement {
       return;
     }
     const now = Date.now();
-    const view = frameView(this.snap, now);
+    const view = frameView(this.snap, now, this.config);
     this.view = view;
     const { w, h } = this.size;
-    if (!w || !h) {
+    if (!w || !h || view.scene === "village") {
+      this.mode = this.tween = undefined;
       this.camera = undefined;
       return;
     }
@@ -201,10 +212,14 @@ export class SantaTrackerCard extends LitElement {
     if (!this.ids || !snap) {
       return html`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
     }
-    if (!view || !camera || !this.size.w) {
+    const { w, h } = this.size;
+    if (view?.scene === "village" && w) {
+      return html`<santa-village .width=${w} .height=${h}></santa-village>
+        <santa-panel .model=${view.panel}></santa-panel>`;
+    }
+    if (!view || !camera || !w) {
       return html``;
     }
-    const { w, h } = this.size;
     const live = view.camera === "follow";
     const santa = live
       ? toScreen(project(view.leg.lat, view.leg.lng), camera, w, h)
