@@ -38,7 +38,7 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: ee, getPrototypeOf: te } = Object, p = globalThis, ne = p.trustedTypes, re = ne ? ne.emptyScript : "", ie = p.reactiveElementPolyfillSupport, m = (e, t) => e, h = {
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: ee, getPrototypeOf: te } = Object, p = globalThis, ne = p.trustedTypes, re = ne ? ne.emptyScript : "", ie = p.reactiveElementPolyfillSupport, m = (e, t) => e, ae = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
@@ -67,23 +67,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, ae = (e, t) => !l(e, t), oe = {
+}, oe = (e, t) => !l(e, t), se = {
 	attribute: !0,
 	type: String,
-	converter: h,
+	converter: ae,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: ae
+	hasChanged: oe
 };
 Symbol.metadata ??= Symbol("metadata"), p.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var g = class extends HTMLElement {
+var h = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = oe) {
+	static createProperty(e, t = se) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -109,7 +109,7 @@ var g = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? oe;
+		return this.elementProperties.get(e) ?? se;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(m("elementProperties"))) return;
@@ -180,14 +180,14 @@ var g = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? h : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? ae : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? h : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ae : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -196,7 +196,7 @@ var g = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ae)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? oe)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -260,88 +260,88 @@ var g = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-g.elementStyles = [], g.shadowRootOptions = { mode: "open" }, g[m("elementProperties")] = /* @__PURE__ */ new Map(), g[m("finalized")] = /* @__PURE__ */ new Map(), ie?.({ ReactiveElement: g }), (p.reactiveElementVersions ??= []).push("2.1.2");
+h.elementStyles = [], h.shadowRootOptions = { mode: "open" }, h[m("elementProperties")] = /* @__PURE__ */ new Map(), h[m("finalized")] = /* @__PURE__ */ new Map(), ie?.({ ReactiveElement: h }), (p.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/.pnpm/lit-html@3.3.3/node_modules/lit-html/lit-html.js
-var _ = globalThis, se = (e) => e, v = _.trustedTypes, ce = v ? v.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, le = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, ue = "?" + y, de = `<${ue}>`, b = document, x = () => b.createComment(""), S = (e) => e === null || typeof e != "object" && typeof e != "function", C = Array.isArray, fe = (e) => C(e) || typeof e?.[Symbol.iterator] == "function", w = "[ 	\n\f\r]", T = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, me = />/g, E = RegExp(`>|${w}(?:([^\\s"'>=/]+)(${w}*=${w}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), he = /'/g, ge = /"/g, _e = /^(?:script|style|textarea|title)$/i, ve = (e) => (t, ...n) => ({
+var g = globalThis, ce = (e) => e, _ = g.trustedTypes, le = _ ? _.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ue = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, de = "?" + v, fe = `<${de}>`, y = document, b = () => y.createComment(""), x = (e) => e === null || typeof e != "object" && typeof e != "function", S = Array.isArray, pe = (e) => S(e) || typeof e?.[Symbol.iterator] == "function", C = "[ 	\n\f\r]", w = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, me = /-->/g, he = />/g, T = RegExp(`>|${C}(?:([^\\s"'>=/]+)(${C}*=${C}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), ge = /'/g, _e = /"/g, ve = /^(?:script|style|textarea|title)$/i, ye = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), D = ve(1), ye = ve(2), O = Symbol.for("lit-noChange"), k = Symbol.for("lit-nothing"), be = /* @__PURE__ */ new WeakMap(), A = b.createTreeWalker(b, 129);
-function xe(e, t) {
-	if (!C(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return ce === void 0 ? t : ce.createHTML(t);
+}), E = ye(1), be = ye(2), D = Symbol.for("lit-noChange"), O = Symbol.for("lit-nothing"), xe = /* @__PURE__ */ new WeakMap(), k = y.createTreeWalker(y, 129);
+function Se(e, t) {
+	if (!S(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return le === void 0 ? t : le.createHTML(t);
 }
-var Se = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = T;
+var Ce = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = w;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === T ? c[1] === "!--" ? o = pe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = E) : (_e.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = E) : o = me : o === E ? c[0] === ">" ? (o = i ?? T, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? E : c[3] === "\"" ? ge : he) : o === ge || o === he ? o = E : o === pe || o === me ? o = T : (o = E, i = void 0);
-		let d = o === E && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === T ? n + de : l >= 0 ? (r.push(s), n.slice(0, l) + le + n.slice(l) + y + d) : n + y + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === w ? c[1] === "!--" ? o = me : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = T) : (ve.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = T) : o = he : o === T ? c[0] === ">" ? (o = i ?? w, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? T : c[3] === "\"" ? _e : ge) : o === _e || o === ge ? o = T : o === me || o === he ? o = w : (o = T, i = void 0);
+		let d = o === T && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === w ? n + fe : l >= 0 ? (r.push(s), n.slice(0, l) + ue + n.slice(l) + v + d) : n + v + (l === -2 ? t : d);
 	}
-	return [xe(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, j = class e {
+	return [Se(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, A = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = Se(t, n);
-		if (this.el = e.createElement(l, r), A.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = Ce(t, n);
+		if (this.el = e.createElement(l, r), k.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = A.nextNode()) !== null && c.length < s;) {
+		for (; (i = k.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(le)) {
-					let t = u[o++], n = i.getAttribute(e).split(y), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ue)) {
+					let t = u[o++], n = i.getAttribute(e).split(v), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? we : r[1] === "?" ? Te : r[1] === "@" ? Ee : P
+						ctor: r[1] === "." ? Te : r[1] === "?" ? Ee : r[1] === "@" ? De : N
 					}), i.removeAttribute(e);
-				} else e.startsWith(y) && (c.push({
+				} else e.startsWith(v) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (_e.test(i.tagName)) {
-					let e = i.textContent.split(y), t = e.length - 1;
+				if (ve.test(i.tagName)) {
+					let e = i.textContent.split(v), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = v ? v.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], x()), A.nextNode(), c.push({
+						i.textContent = _ ? _.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], b()), k.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], x());
+						i.append(e[t], b());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === ue) c.push({
+				if (i.data === de) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(y, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(v, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += y.length - 1;
+					}), e += v.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = b.createElement("template");
+		let n = y.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function M(e, t, n = e, r) {
-	if (t === O) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = S(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = M(e, i._$AS(e, t.values), i, r)), t;
+function j(e, t, n = e, r) {
+	if (t === D) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = x(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = j(e, i._$AS(e, t.values), i, r)), t;
 }
-var Ce = class {
+var we = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -352,28 +352,28 @@ var Ce = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? b).importNode(t, !0);
-		A.currentNode = r;
-		let i = A.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? y).importNode(t, !0);
+		k.currentNode = r;
+		let i = k.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new N(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new De(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new M(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Oe(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = A.nextNode(), a++);
+			a !== s?.index && (i = k.nextNode(), a++);
 		}
-		return A.currentNode = b, r;
+		return k.currentNode = y, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, N = class e {
+}, M = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = k, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = O, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -386,7 +386,7 @@ var Ce = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = M(this, e, t), S(e) ? e === k || e == null || e === "" ? (this._$AH !== k && this._$AR(), this._$AH = k) : e !== this._$AH && e !== O && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? fe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = j(this, e, t), x(e) ? e === O || e == null || e === "" ? (this._$AH !== O && this._$AR(), this._$AH = O) : e !== this._$AH && e !== D && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? pe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -395,36 +395,36 @@ var Ce = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== k && S(this._$AH) ? this._$AA.nextSibling.data = e : this.T(b.createTextNode(e)), this._$AH = e;
+		this._$AH !== O && x(this._$AH) ? this._$AA.nextSibling.data = e : this.T(y.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = j.createElement(xe(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = A.createElement(Se(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new Ce(r, this), n = e.u(this.options);
+			let e = new we(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = be.get(e.strings);
-		return t === void 0 && be.set(e.strings, t = new j(e)), t;
+		let t = xe.get(e.strings);
+		return t === void 0 && xe.set(e.strings, t = new A(e)), t;
 	}
 	k(t) {
-		C(this._$AH) || (this._$AH = [], this._$AR());
+		S(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(x()), this.O(x()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(b()), this.O(b()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = se(e).nextSibling;
-			se(e).remove(), e = t;
+			let t = ce(e).nextSibling;
+			ce(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, P = class {
+}, N = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -432,47 +432,47 @@ var Ce = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = k, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = k;
+		this.type = 1, this._$AH = O, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = O;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = M(this, e, t, 0), a = !S(e) || e !== this._$AH && e !== O, a && (this._$AH = e);
+		if (i === void 0) e = j(this, e, t, 0), a = !x(e) || e !== this._$AH && e !== D, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = M(this, r[n + o], t, o), s === O && (s = this._$AH[o]), a ||= !S(s) || s !== this._$AH[o], s === k ? e = k : e !== k && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = j(this, r[n + o], t, o), s === D && (s = this._$AH[o]), a ||= !x(s) || s !== this._$AH[o], s === O ? e = O : e !== O && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === k ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === O ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, we = class extends P {
+}, Te = class extends N {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === k ? void 0 : e;
+		this.element[this.name] = e === O ? void 0 : e;
 	}
-}, Te = class extends P {
+}, Ee = class extends N {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== k);
+		this.element.toggleAttribute(this.name, !!e && e !== O);
 	}
-}, Ee = class extends P {
+}, De = class extends N {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = M(this, e, t, 0) ?? k) === O) return;
-		let n = this._$AH, r = e === k && n !== k || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== k && (n === k || r);
+		if ((e = j(this, e, t, 0) ?? O) === D) return;
+		let n = this._$AH, r = e === O && n !== O || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== O && (n === O || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, De = class {
+}, Oe = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -480,18 +480,18 @@ var Ce = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		M(this, e);
+		j(this, e);
 	}
 };
-(0, _.litHtmlPolyfillSupport)?.(j, N), (_.litHtmlVersions ??= []).push("3.3.3");
-var Oe = (e, t, n) => {
+(0, g.litHtmlPolyfillSupport)?.(A, M), (g.litHtmlVersions ??= []).push("3.3.3");
+var ke = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new N(t.insertBefore(x(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new M(t.insertBefore(b(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, F = globalThis, I = class extends g {
+}, P = globalThis, F = class extends h {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -501,7 +501,7 @@ var Oe = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Oe(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ke(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -510,22 +510,22 @@ var Oe = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return O;
+		return D;
 	}
 };
-I._$litElement$ = !0, I.finalized = !0, F.litElementHydrateSupport?.({ LitElement: I }), (0, F.litElementPolyfillSupport)?.({ LitElement: I }), (F.litElementVersions ??= []).push("4.2.2");
+F._$litElement$ = !0, F.finalized = !0, P.litElementHydrateSupport?.({ LitElement: F }), (0, P.litElementPolyfillSupport)?.({ LitElement: F }), (P.litElementVersions ??= []).push("4.2.2");
 // node_modules/.pnpm/lit-html@3.3.3/node_modules/lit-html/directive.js
-var ke = {
+var Ae = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, Ae = (e) => (...t) => ({
+}, je = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), je = class {
+}), Me = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -539,9 +539,9 @@ var ke = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, Me = "important", Ne = " !" + Me, L = Ae(class extends je {
+}, Ne = "important", Pe = " !" + Ne, I = je(class extends Me {
 	constructor(e) {
-		if (super(e), e.type !== ke.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+		if (super(e), e.type !== Ae.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 	}
 	render(e) {
 		return Object.keys(e).reduce((t, n) => {
@@ -557,49 +557,49 @@ var ke = {
 			let r = t[e];
 			if (r != null) {
 				this.ft.add(e);
-				let t = typeof r == "string" && r.endsWith(Ne);
-				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? Me : "") : n[e] = r;
+				let t = typeof r == "string" && r.endsWith(Pe);
+				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? Ne : "") : n[e] = r;
 			}
 		}
-		return O;
+		return D;
 	}
-}), Pe = new URL(import.meta.url), Fe = new URL("assets/", Pe);
-function R(e) {
-	return `${new URL(e, Fe).pathname}${Pe.search}`;
+}), Fe = new URL(import.meta.url), Ie = new URL("assets/", Fe);
+function L(e) {
+	return `${new URL(e, Ie).pathname}${Fe.search}`;
 }
-function Ie(e) {
+function Le(e) {
 	let t;
 	return () => (t ??= e().catch((e) => {
 		throw t = void 0, e;
 	}), t);
 }
-async function Le(e) {
-	let t = await fetch(R(e));
+async function Re(e) {
+	let t = await fetch(L(e));
 	if (!t.ok) throw Error(`${e}: HTTP ${t.status}`);
 	return t;
 }
-var Re = Ie(async () => new DOMParser().parseFromString(await (await Le("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), ze = Ie(async () => await (await Le("labels.json")).json()), z = [84.6, 168], Be = .3, Ve = .7, B = 1024, He = 85, Ue = 65, We = 80, Ge = 64;
-function V(e, t) {
-	let n = Math.max(-85, Math.min(He, e)) * Math.PI / 180;
+var ze = Le(async () => new DOMParser().parseFromString(await (await Re("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), Be = Le(async () => await (await Re("labels.json")).json()), R = [84.6, 168], Ve = .3, He = .7, z = 1024, Ue = 85, We = 65, Ge = 80, Ke = 64;
+function B(e, t) {
+	let n = Math.max(-85, Math.min(Ue, e)) * Math.PI / 180;
 	return {
-		x: (t + 180) / 360 * B,
-		y: B / 2 - B / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
+		x: (t + 180) / 360 * z,
+		y: z / 2 - z / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
 	};
 }
-function Ke(e, t, n) {
-	let r = e / B;
+function qe(e, t, n) {
+	let r = e / z;
 	return {
-		cx: V(0, n).x,
-		cy: V(We, 0).y + t / 2 / r,
+		cx: B(0, n).x,
+		cy: B(Ge, 0).y + t / 2 / r,
 		scale: r
 	};
 }
-var qe = {
+var Je = {
 	x: 0,
 	y: 0
 };
-function Je(e, t, n, r) {
-	if (!n || n.top >= t / 2 + r.halfH || n.right <= e / 2 - r.halfW) return qe;
+function Ye(e, t, n, r) {
+	if (!n || n.top >= t / 2 + r.halfH || n.right <= e / 2 - r.halfW) return Je;
 	let i = Math.min((n.right + e) / 2, e - r.halfW), a = {
 		x: Math.max(0, i - e / 2),
 		y: 0
@@ -609,57 +609,57 @@ function Je(e, t, n, r) {
 		y: n.top / 2 - t / 2
 	};
 }
-function Ye(e, t, n, r, i = qe) {
-	let { x: a, y: o } = V(n, r), s = e / (Ue / 360 * B);
+function Xe(e, t, n, r, i = Je) {
+	let { x: a, y: o } = B(n, r), s = e / (We / 360 * z);
 	return {
 		cx: a - i.x / s,
 		cy: o - i.y / s,
 		scale: s
 	};
 }
-function Xe(e, t) {
-	return e + Math.round((t - e) / B) * B;
+function Ze(e, t) {
+	return e + Math.round((t - e) / z) * z;
 }
-function H(e, t, n, r) {
+function V(e, t, n, r) {
 	return {
-		x: (Xe(e.x, t.cx) - t.cx) * t.scale + n / 2,
+		x: (Ze(e.x, t.cx) - t.cx) * t.scale + n / 2,
 		y: (e.y - t.cy) * t.scale + r / 2
 	};
 }
-function Ze(e, t, n) {
+function Qe(e, t, n) {
 	return {
-		cx: e.cx + (Xe(t.cx, e.cx) - e.cx) * n,
+		cx: e.cx + (Ze(t.cx, e.cx) - e.cx) * n,
 		cy: e.cy + (t.cy - e.cy) * n,
 		scale: e.scale * (t.scale / e.scale) ** n
 	};
 }
-function Qe(e, t, n, r) {
-	let i = H(V(...z), e, t, n);
+function $e(e, t, n, r) {
+	let i = V(B(...R), e, t, n);
 	return r ? {
 		x: i.x,
-		y: Math.max(i.y, Ge)
+		y: Math.max(i.y, Ke)
 	} : i;
 }
 // src/core/labels.ts
-var $e = 256, et = {
+var et = 256, tt = {
 	country: 6.2,
 	ocean: 8
-}, tt = 14, nt = 4;
-function rt(e) {
-	return Math.log2(B * e.scale / $e);
+}, nt = 14, rt = 4;
+function it(e) {
+	return Math.log2(z * e.scale / et);
 }
-var it = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
-function at(e, t, n, r) {
-	let i = rt(t), a = [], o = [];
+var at = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
+function ot(e, t, n, r) {
+	let i = it(t), a = [], o = [];
 	for (let s of e) {
 		if (s.min > i) continue;
-		let { x: e, y: c } = H(V(s.lat, s.lng), t, n, r), l = s.name.length * et[s.kind] / 2 + nt, u = {
+		let { x: e, y: c } = V(B(s.lat, s.lng), t, n, r), l = s.name.length * tt[s.kind] / 2 + rt, u = {
 			left: e - l,
 			right: e + l,
-			top: c - tt / 2,
-			bottom: c + tt / 2
+			top: c - nt / 2,
+			bottom: c + nt / 2
 		};
-		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => it(e, u)) || (o.push(u), a.push({
+		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => at(e, u)) || (o.push(u), a.push({
 			...s,
 			x: e,
 			y: c
@@ -668,66 +668,66 @@ function at(e, t, n, r) {
 	return a;
 }
 // src/core/geo.ts
-var ot = 6378.137, U = (e) => e * Math.PI / 180, W = (e) => e * 180 / Math.PI;
-function st(e, t, n) {
+var st = 6378.137, H = (e) => e * Math.PI / 180, U = (e) => e * 180 / Math.PI;
+function ct(e, t, n) {
 	let r = n - t;
 	return ((e - t) % r + r) % r + t;
 }
-function ct([e, t], [n, r]) {
-	let [i, a] = [U(e), U(n)], o = i - a, s = U(t) - U(r);
+function lt([e, t], [n, r]) {
+	let [i, a] = [H(e), H(n)], o = i - a, s = H(t) - H(r);
 	return 2 * Math.asin(Math.sqrt(Math.sin(o / 2) ** 2 + Math.cos(i) * Math.cos(a) * Math.sin(s / 2) ** 2));
 }
-function lt([e, t], [n, r]) {
-	let [i, a] = [U(e), U(n)], o = U(r) - U(t);
-	return st(W(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
+function ut([e, t], [n, r]) {
+	let [i, a] = [H(e), H(n)], o = H(r) - H(t);
+	return ct(U(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
 }
-function ut(e, t, n) {
-	let r = ct(e, t), i = Math.sin(r);
+function dt(e, t, n) {
+	let r = lt(e, t), i = Math.sin(r);
 	if (i < 1e-6) return e;
 	let [a, o, s, c] = [
-		U(e[0]),
-		U(e[1]),
-		U(t[0]),
-		U(t[1])
+		H(e[0]),
+		H(e[1]),
+		H(t[0]),
+		H(t[1])
 	], l = Math.sin((1 - n) * r) / i, u = Math.sin(n * r) / i, d = l * Math.cos(a) * Math.cos(o) + u * Math.cos(s) * Math.cos(c), f = l * Math.cos(a) * Math.sin(o) + u * Math.cos(s) * Math.sin(c), ee = l * Math.sin(a) + u * Math.sin(s);
-	return [W(Math.atan2(ee, Math.sqrt(d * d + f * f))), W(Math.atan2(f, d))];
+	return [U(Math.atan2(ee, Math.sqrt(d * d + f * f))), U(Math.atan2(f, d))];
 }
-function dt(e, t) {
-	return ct(e, t) * ot;
+function ft(e, t) {
+	return lt(e, t) * st;
 }
-var ft = 12;
-function pt(e) {
+var pt = 12;
+function mt(e) {
 	let t = [];
 	for (let n of e) {
 		let e = t.at(-1);
 		t.push(e ? {
-			x: n.x + Math.round((e.x - n.x) / B) * B,
+			x: n.x + Math.round((e.x - n.x) / z) * z,
 			y: n.y
 		} : n);
 	}
 	return t;
 }
-function mt(e, t, n, r, i) {
-	let a = pt(Array.from({ length: 13 }, (n, r) => {
-		let [i, a] = ut(e, t, r / ft);
-		return V(i, a);
-	})), o = H(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
+function ht(e, t, n, r, i) {
+	let a = mt(Array.from({ length: 13 }, (n, r) => {
+		let [i, a] = dt(e, t, r / pt);
+		return B(i, a);
+	})), o = V(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
 	return a.map((e, t) => {
 		let a = (e.x - n.cx) * n.scale + r / 2 + o, s = (e.y - n.cy) * n.scale + i / 2;
 		return `${t ? "L" : "M"}${a.toFixed(1)},${s.toFixed(1)}`;
 	}).join("");
 }
-function ht(e, t, n, r) {
+function gt(e, t, n, r) {
 	return e.slice(0, 21).flatMap((i, a) => {
 		let o = e[a + 1];
 		return !o || a >= 20 ? [] : [{
-			d: mt(i, o, t, n, r),
+			d: ht(i, o, t, n, r),
 			opacity: 1 - a / 20
 		}];
 	});
 }
 // src/styles/map-styles.ts
-var gt = o`
+var _t = o`
   :host {
     position: absolute;
     inset: 0;
@@ -789,20 +789,20 @@ var gt = o`
     border-radius: 4px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   }
-`, _t = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", vt = [
-	-B,
+`, vt = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", yt = [
+	-z,
 	0,
-	B
-], G = (e) => L({ transform: `translate(${e.x}px, ${e.y}px)` }), yt = class extends I {
+	z
+], W = (e) => I({ transform: `translate(${e.x}px, ${e.y}px)` }), bt = class extends F {
 	constructor(...e) {
 		super(...e), this.camera = {
-			cx: B / 2,
-			cy: B / 2,
+			cx: z / 2,
+			cy: z / 2,
 			scale: 1
 		}, this.width = 0, this.height = 0, this.home = null, this.trail = [], this.recentStops = [], this.nextStop = null, this.showTrail = !1, this.land = "", this.labels = [];
 	}
 	static {
-		this.styles = gt;
+		this.styles = _t;
 	}
 	static {
 		this.properties = {
@@ -819,14 +819,14 @@ var gt = o`
 		};
 	}
 	connectedCallback() {
-		super.connectedCallback(), Re().then((e) => this.land = e, console.error), ze().then((e) => this.labels = e, console.error);
+		super.connectedCallback(), ze().then((e) => this.land = e, console.error), Be().then((e) => this.labels = e, console.error);
 	}
 	screen(e, t) {
-		return H(V(e, t), this.camera, this.width, this.height);
+		return V(B(e, t), this.camera, this.width, this.height);
 	}
 	render() {
 		let { camera: e, width: t, height: n } = this, r = `translate(${t / 2} ${n / 2}) scale(${e.scale}) translate(${-e.cx} ${-e.cy})`;
-		return D`
+		return E`
       <svg width=${t} height=${n} viewBox="0 0 ${t} ${n}">
         <defs>
           <path
@@ -839,32 +839,32 @@ var gt = o`
             vector-effect="non-scaling-stroke"
           ></path>
         </defs>
-        <g transform=${r}>${vt.map((e) => ye`<use href="#land" x=${e}></use>`)}</g>
-        ${this.showTrail ? this.renderTrail() : k}
+        <g transform=${r}>${yt.map((e) => be`<use href="#land" x=${e}></use>`)}</g>
+        ${this.showTrail ? this.renderTrail() : O}
       </svg>
-      ${at(this.labels, e, t, n).map((e) => D`<span class="label ${e.kind}" style=${G(e)}>${e.name}</span>`)}
-      ${this.showTrail ? this.renderMarkers() : k}
-      <img class="cloud" src=${R("northpole.png")} style=${G(Qe(e, t, n, !this.showTrail))} alt="" />
+      ${ot(this.labels, e, t, n).map((e) => E`<span class="label ${e.kind}" style=${W(e)}>${e.name}</span>`)}
+      ${this.showTrail ? this.renderMarkers() : O}
+      <img class="cloud" src=${L("northpole.png")} style=${W($e(e, t, n, !this.showTrail))} alt="" />
       ${this.renderHome()}
     `;
 	}
 	renderTrail() {
-		return ht(this.trail, this.camera, this.width, this.height).map((e) => ye`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
+		return gt(this.trail, this.camera, this.width, this.height).map((e) => be`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
 	}
 	renderMarkers() {
 		let e = this.nextStop;
-		return D`${this.recentStops.map((e) => D`<img class="marker" src=${R("marker.png")} style=${G(this.screen(e.lat, e.lng))} alt="" />`)}
-    ${e ? D`<span class="next" style=${G(this.screen(e.lat, e.lng))}>${e.city}</span>` : k}`;
+		return E`${this.recentStops.map((e) => E`<img class="marker" src=${L("marker.png")} style=${W(this.screen(e.lat, e.lng))} alt="" />`)}
+    ${e ? E`<span class="next" style=${W(this.screen(e.lat, e.lng))}>${e.city}</span>` : O}`;
 	}
 	renderHome() {
-		return this.home ? D`<svg class="pin" width="20" height="26" viewBox="0 0 8 9" style=${G(this.screen(...this.home))}>
-      <path d=${_t} fill="#db4437"></path>
-    </svg>` : k;
+		return this.home ? E`<svg class="pin" width="20" height="26" viewBox="0 0 8 9" style=${W(this.screen(...this.home))}>
+      <path d=${vt} fill="#db4437"></path>
+    </svg>` : O;
 	}
 };
-customElements.get("santa-map") || customElements.define("santa-map", yt);
+customElements.get("santa-map") || customElements.define("santa-map", bt);
 // src/styles/panel-styles.ts
-var bt = o`
+var xt = o`
   :host {
     display: block;
     width: 232px;
@@ -949,9 +949,9 @@ var bt = o`
       display: none;
     }
   }
-`, xt = D`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
-  <path d=${_t} fill="#FFFEAB" />
-</svg>`, St = D`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+`, St = E`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
+  <path d=${vt} fill="#FFFEAB" />
+</svg>`, Ct = E`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
   <path
     d="M0.599609 8.59996H3.19961C4.19961 8.59996 4.99961 7.39995 4.99961 5.99995V5.29996C4.99961 3.89996 5.79961 2.69995 6.79961 2.69995H9.09961"
     stroke="#FFFEAB"
@@ -959,53 +959,59 @@ var bt = o`
     stroke-miterlimit="10"
   />
   <path d="M8.39941 5.29996L12.8994 2.69995L8.39941 0.199951V5.29996Z" fill="#FFFEAB" />
-</svg>`, K = (e, t, n = "") => D`<h1 class=${n}>${e}</h1>
-    <h2 class=${n}>${t}</h2>`, Ct = class extends I {
+</svg>`, G = (e, t, n = "") => E`<h1 class=${n}>${e}</h1>
+    <h2 class=${n}>${t}</h2>`, wt = class extends F {
 	constructor(...e) {
 		super(...e), this.model = { kind: "unavailable" };
 	}
 	static {
-		this.styles = bt;
+		this.styles = xt;
 	}
 	static {
 		this.properties = { model: { attribute: !1 } };
 	}
 	render() {
-		return D`<div class="outer">${this.body()}</div>`;
+		return E`<div class="outer">${this.body()}</div>`;
 	}
 	body() {
 		let e = this.model;
 		switch (e.kind) {
-			case "unavailable": return D`<h2 class="message">Santa's signal is lost</h2>`;
-			case "pre_flight": return D`<div class="grow">
-          ${e.takeoffIn === null ? k : K("Takeoff in", e.takeoffIn)}
-          ${e.distance === null ? k : K("Distance from home", e.distance)}
+			case "unavailable": return E`<h2 class="message">Santa's signal is lost</h2>`;
+			case "pre_flight": return E`<div class="grow">
+          ${e.takeoffIn === null ? O : G("Takeoff in", e.takeoffIn)}
+          ${e.distance === null ? O : G("Distance from home", e.distance)}
         </div>`;
-			case "landed": return D`<div class="grow">${K("Gifts delivered", e.gifts)}</div>
+			case "landed": return E`<div class="grow">${G("Gifts delivered", e.gifts)}</div>
           <hr />
           <h2>See you next year</h2>`;
-			case "live": return D`<div class="grow">
-            ${e.arrival === null ? k : K("Arrival", e.arrival, "wide")}
-            ${K("Gifts delivered", e.gifts)}
-            ${K("Current location", e.distance ? `${e.location} · ${e.distance}` : e.location, "wide")}
-          </div>
-          <hr />
-          <div class="sides grow">
-            <div>
-              <h1>${e.atStop ? "Current stop" : "Next stop"}</h1>
-              <div class="icon">${e.atStop ? xt : St}<h2>${e.stop}</h2></div>
-            </div>
-            <div>
-              <h1>${e.atStop ? "Departing in" : "Arriving in"}</h1>
-              <h2>${e.countdown}</h2>
-            </div>
-          </div>`;
+			case "live": {
+				let t = this.liveStats(e), n = e.stop === null ? O : E`<div class="sides grow">
+                <div>
+                  <h1>${e.atStop ? "Current stop" : "Next stop"}</h1>
+                  <div class="icon">${e.atStop ? St : Ct}<h2>${e.stop}</h2></div>
+                </div>
+                <div>
+                  <h1>${e.atStop ? "Departing in" : "Arriving in"}</h1>
+                  <h2>${e.countdown}</h2>
+                </div>
+              </div>`;
+				return E`${t}${t === O || n === O ? O : E`<hr />`}${n}`;
+			}
 		}
 	}
+	liveStats(e) {
+		let { arrival: t, gifts: n, location: r, distance: i } = e;
+		if (t === null && n === null && r === null && i === null) return O;
+		let a = r === null ? i === null ? O : G("Distance from home", i, "wide") : G("Current location", i === null ? r : `${r} · ${i}`, "wide");
+		return E`<div class="grow">
+      ${t === null ? O : G("Arrival", t, "wide")}
+      ${n === null ? O : G("Gifts delivered", n)} ${a}
+    </div>`;
+	}
 };
-customElements.get("santa-panel") || customElements.define("santa-panel", Ct);
+customElements.get("santa-panel") || customElements.define("santa-panel", wt);
 // src/core/direction.ts
-var wt = [
+var Tt = [
 	"n",
 	"ne",
 	"e",
@@ -1014,14 +1020,14 @@ var wt = [
 	"sw",
 	"w",
 	"nw"
-], Tt = 22.5;
-function Et(e) {
+], Et = 22.5;
+function Dt(e) {
 	if (Number.isNaN(e)) return "s";
-	let t = ((e + Tt) % 360 + 360) % 360;
-	return wt[Math.floor(t / 360 * wt.length)];
+	let t = ((e + Et) % 360 + 360) % 360;
+	return Tt[Math.floor(t / 360 * Tt.length)];
 }
 // src/styles/sleigh-styles.ts
-var Dt = o`
+var Ot = o`
   :host {
     display: block;
     pointer-events: none;
@@ -1105,12 +1111,12 @@ var Dt = o`
     90% { transform: translateY(4px); }
     100% { transform: translateY(0); }
   }
-`, q = (e) => `url("${R(e)}")`, Ot = class extends I {
+`, K = (e) => `url("${L(e)}")`, kt = class extends F {
 	constructor(...e) {
 		super(...e), this.heading = 0, this.status = "pre_flight";
 	}
 	static {
-		this.styles = Dt;
+		this.styles = Ot;
 	}
 	static {
 		this.properties = {
@@ -1119,36 +1125,36 @@ var Dt = o`
 		};
 	}
 	render() {
-		if (this.status === "at_stop") return D`<div id="outer">
-        <div class="presents" style=${L({ backgroundImage: q(`sleigh/chimney${Math.floor(Math.abs(this.heading) % 2)}.gif`) })}></div>
+		if (this.status === "at_stop") return E`<div id="outer">
+        <div class="presents" style=${I({ backgroundImage: K(`sleigh/chimney${Math.floor(Math.abs(this.heading) % 2)}.gif`) })}></div>
       </div>`;
-		let e = this.status === "flying", t = e ? Et(this.heading) : "s", n = (e) => D`<div class=${e} style=${L({ backgroundImage: q(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
-		return D`<div id="outer">
-      <div class="sleigh ${e ? "flying" : ""}" style=${L({ "--effects": q("sleigh/effects.svg") })}>
+		let e = this.status === "flying", t = e ? Dt(this.heading) : "s", n = (e) => E`<div class=${e} style=${I({ backgroundImage: K(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
+		return E`<div id="outer">
+      <div class="sleigh ${e ? "flying" : ""}" style=${I({ "--effects": K("sleigh/effects.svg") })}>
         ${n("back")} ${n("santa")} ${n("front")}
       </div>
     </div>`;
 	}
 };
-customElements.get("santa-sleigh") || customElements.define("santa-sleigh", Ot);
+customElements.get("santa-sleigh") || customElements.define("santa-sleigh", kt);
 // src/core/village.ts
-var J = {
+var q = {
 	w: 2040,
 	h: 1050
-}, kt = {
+}, At = {
 	x: 1020,
 	y: 650
-}, At = (e, t, n) => Math.min(n, Math.max(t, e));
-function jt(e, t) {
-	let n = Math.max(e / J.w, t / J.h);
+}, jt = (e, t, n) => Math.min(n, Math.max(t, e));
+function Mt(e, t) {
+	let n = Math.max(e / q.w, t / q.h);
 	return {
 		scale: n,
-		x: At(e / 2 - kt.x * n, e - J.w * n, 0),
-		y: At(t / 2 - kt.y * n, t - J.h * n, 0)
+		x: jt(e / 2 - At.x * n, e - q.w * n, 0),
+		y: jt(t / 2 - At.y * n, t - q.h * n, 0)
 	};
 }
 // src/styles/village-styles.ts
-var Mt = o`
+var Nt = o`
   :host {
     position: absolute;
     inset: 0;
@@ -1251,7 +1257,7 @@ var Mt = o`
       animation-play-state: paused !important;
     }
   }
-`, Nt = o`
+`, Pt = o`
   .elfbike1, .elfbike2, .elfbike3, .elfbike4, .elfbike5, .elfbike6, .elfchair, .elfboard1, .elfboard2 {
     position: absolute;
     animation-duration: 14s;
@@ -1363,7 +1369,7 @@ var Mt = o`
     70% { transform: translate3d(410px, 430px, 0) rotateZ(5deg); }
     100% { transform: translate3d(410px, 430px, 0) rotateZ(5deg); }
   }
-`, Pt = o`
+`, Ft = o`
   .elf-glitch {
     position: absolute;
     width: 84px;
@@ -1443,7 +1449,7 @@ var Mt = o`
     80% { clip-path: polygon(0 100%, 100% 100%, 100% 99%, 0 99%); }
     100% { clip-path: polygon(0 70%, 100% 70%, 100% 71%, 0 71%); }
   }
-`, Ft = [
+`, It = [
 	"1",
 	"2",
 	"3",
@@ -1467,7 +1473,7 @@ var Mt = o`
 	"tree-elf",
 	"waterspout-bottom",
 	"waterspout-top"
-], It = 5e3, Lt = 1e4, Rt = Object.fromEntries(Ft.map((e) => [`--img-${e}`, `url("${R(`village/${e}.svg`)}")`])), zt = [
+], Lt = 5e3, Rt = 1e4, zt = Object.fromEntries(It.map((e) => [`--img-${e}`, `url("${L(`village/${e}.svg`)}")`])), Bt = [
 	"elfbike4",
 	"elfbike6",
 	"elfbike2",
@@ -1477,15 +1483,15 @@ var Mt = o`
 	"elfchair",
 	"elfboard1",
 	"elfboard2"
-], Bt = class extends I {
+], Vt = class extends F {
 	constructor(...e) {
 		super(...e), this.width = 0, this.height = 0, this.glitch = !1;
 	}
 	static {
 		this.styles = [
-			Mt,
 			Nt,
-			Pt
+			Pt,
+			Ft
 		];
 	}
 	static {
@@ -1504,12 +1510,12 @@ var Mt = o`
 	scheduleGlitch() {
 		this.timer = window.setTimeout(() => {
 			this.glitch = !this.glitch, this.scheduleGlitch();
-		}, this.glitch ? It : Lt);
+		}, this.glitch ? Lt : Rt);
 	}
 	render() {
-		let e = jt(this.width, this.height);
-		return D`<div class="stage" style=${L({
-			...Rt,
+		let e = Mt(this.width, this.height);
+		return E`<div class="stage" style=${I({
+			...zt,
 			transform: `translate(${e.x}px, ${e.y}px) scale(${e.scale})`
 		})}>
       <div class="layer layer1"></div>
@@ -1524,7 +1530,7 @@ var Mt = o`
           <div></div>
           <div></div>
         </div>
-        ${zt.map((e) => D`<div class=${e}></div>`)}
+        ${Bt.map((e) => E`<div class=${e}></div>`)}
       </div>
       <div class="layer layer4">
         <div class="peekaboo">
@@ -1543,22 +1549,83 @@ var Mt = o`
     </div>`;
 	}
 };
-customElements.get("santa-village") || customElements.define("santa-village", Bt);
-// src/config.ts
-function Vt(e) {
-	return { villageOnly: (typeof e == "object" && e ? e : {}).village_only === !0 };
-}
+customElements.get("santa-village") || customElements.define("santa-village", Vt);
+// src/panel-model.ts
 var Ht = {
+	takeoff: !0,
+	distance: !0,
+	arrival: !0,
+	gifts: !0,
+	location: !0,
+	next_stop: !0
+}, J = (e, t) => e ? t : null;
+function Ut(e, t) {
+	switch (e.kind) {
+		case "unavailable": return e;
+		case "pre_flight": {
+			let n = J(t.takeoff, e.takeoffIn), r = J(t.distance, e.distance);
+			return n === null && r === null ? null : {
+				...e,
+				takeoffIn: n,
+				distance: r
+			};
+		}
+		case "landed": return t.gifts ? e : null;
+		case "live": {
+			let n = t.next_stop, r = {
+				...e,
+				arrival: J(t.arrival, e.arrival),
+				gifts: J(t.gifts, e.gifts),
+				location: J(t.location, e.location),
+				distance: J(t.distance, e.distance),
+				stop: J(n, e.stop),
+				countdown: J(n, e.countdown)
+			}, { arrival: i, gifts: a, location: o, distance: s, stop: c } = r;
+			return [
+				i,
+				a,
+				o,
+				s,
+				c
+			].every((e) => e === null) ? null : r;
+		}
+	}
+}
+// src/config.ts
+var Wt = Object.keys(Ht), Gt = {
+	village_only: "Always show Santa's Village",
+	show_takeoff: "Show takeoff countdown",
+	show_distance: "Show distance from home",
+	show_arrival: "Show arrival estimate",
+	show_gifts: "Show gifts delivered",
+	show_location: "Show current location",
+	show_next_stop: "Show next stop"
+}, Kt = {
+	village_only: "Show the village scene all year, including during Santa's flight",
+	show_next_stop: "Includes the arriving and departing countdown"
+};
+function qt(e) {
+	let t = typeof e == "object" && e ? e : {}, n = Object.fromEntries(Wt.map((e) => [e, t[`show_${e}`] !== !1]));
+	return {
+		villageOnly: t.village_only === !0,
+		show: n
+	};
+}
+var Jt = {
 	schema: [{
 		name: "village_only",
 		selector: { boolean: {} }
-	}],
-	computeLabel: () => "Always show Santa's Village",
-	computeHelper: () => "Show the village scene all year, including during Santa's flight"
-}, Ut = "santa_tracker";
-function Wt(e) {
+	}, ...Wt.map((e) => ({
+		name: `show_${e}`,
+		selector: { boolean: {} },
+		default: !0
+	}))],
+	computeLabel: (e) => Gt[e.name],
+	computeHelper: (e) => Kt[e.name]
+}, Yt = "santa_tracker";
+function Xt(e) {
 	let t = {};
-	for (let n of Object.values(e.entities)) n?.platform === Ut && n.translation_key && (t[n.translation_key] = n.entity_id);
+	for (let n of Object.values(e.entities)) n?.platform === Yt && n.translation_key && (t[n.translation_key] = n.entity_id);
 	let { status: n, location: r } = t;
 	return n && r ? {
 		...t,
@@ -1567,7 +1634,7 @@ function Wt(e) {
 	} : null;
 }
 // src/styles/card-styles.ts
-var Gt = o`
+var Zt = o`
   :host {
     display: block;
     height: 100%;
@@ -1606,16 +1673,16 @@ var Gt = o`
   }
 `;
 // src/core/clock.ts
-function Kt(e, t) {
+function Qt(e, t) {
 	return Math.round(e.virtual_anchor_ms + (t + e.offset_ms - e.real_anchor_ms) * e.speed);
 }
 // src/core/leg.ts
-var qt = (e) => Math.min(1, Math.max(0, e)), Jt = (e, t, n) => t === e ? 1 : (n - e) / (t - e), Yt = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
-function Xt(e, t, n) {
+var $t = (e) => Math.min(1, Math.max(0, e)), en = (e, t, n) => t === e ? 1 : (n - e) / (t - e), tn = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
+function nn(e, t, n) {
 	if (t === null) {
 		let t = e ?? {
-			lat: z[0],
-			lng: z[1],
+			lat: R[0],
+			lng: R[1],
 			presents_delivered: 0
 		};
 		return {
@@ -1628,14 +1695,14 @@ function Xt(e, t, n) {
 	}
 	if (e === null) return {
 		status: "pre_flight",
-		lat: z[0],
-		lng: z[1],
+		lat: R[0],
+		lng: R[1],
 		heading: 0,
 		presents: 0
 	};
-	let r = lt(Y(e), Y(t)), i = (n) => Math.round(Yt(e.presents_delivered, t.presents_delivered, n));
+	let r = ut(Y(e), Y(t)), i = (n) => Math.round(tn(e.presents_delivered, t.presents_delivered, n));
 	if (n >= t.arrival) {
-		let e = Be + qt(Jt(t.arrival, t.departure, n)) * Ve;
+		let e = Ve + $t(en(t.arrival, t.departure, n)) * He;
 		return {
 			status: "at_stop",
 			lat: t.lat,
@@ -1644,81 +1711,81 @@ function Xt(e, t, n) {
 			presents: i(e)
 		};
 	}
-	let a = qt(Jt(e.departure, t.arrival, n)), [o, s] = ut(Y(e), Y(t), a);
+	let a = $t(en(e.departure, t.arrival, n)), [o, s] = dt(Y(e), Y(t), a);
 	return {
 		status: "flying",
 		lat: o,
 		lng: s,
 		heading: r,
-		presents: i(a * Be)
+		presents: i(a * Ve)
 	};
 }
 // src/core/format.ts
-var X = 6e4, Z = 60 * X, Zt = 24 * Z, Qt = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
-function $t(e) {
+var X = 6e4, Z = 60 * X, rn = 24 * Z, an = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+function on(e) {
 	if (e >= Z) {
 		let t = Math.round(e / (Z / 2)), n = Math.floor(t / 2);
-		return `about ${t % 2 ? `${n}½ hours` : Qt(n, "hour")}`;
+		return `about ${t % 2 ? `${n}½ hours` : an(n, "hour")}`;
 	}
-	return e < X ? "less than a minute" : `about ${Qt(Math.round(e / X), "minute")}`;
+	return e < X ? "less than a minute" : `about ${an(Math.round(e / X), "minute")}`;
 }
 var Q = (e) => String(e).padStart(2, "0");
-function en(e) {
+function sn(e) {
 	let t = Math.max(0, Math.floor(e / 1e3)), [n, r, i, a] = [
 		Math.floor(t / 86400),
 		Math.floor(t / 3600) % 24,
 		Math.floor(t / 60) % 60,
 		t % 60
 	];
-	return e >= Zt ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
+	return e >= rn ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
 }
 function $(e, t) {
 	return new Intl.NumberFormat(t, { maximumFractionDigits: 0 }).format(e);
 }
-function tn(e, t) {
+function cn(e, t) {
 	return `${$(e, t)} km`;
 }
 // src/view-model.ts
-var nn = [
+var ln = [
 	"pre_flight",
 	"flying",
 	"at_stop",
 	"landed"
-], rn = 6e5, an = {
+], un = 6e5, dn = {
 	offset_ms: 0,
 	real_anchor_ms: 0,
 	virtual_anchor_ms: 0,
 	speed: 1
-}, on = (e) => typeof e == "object" && !!e, sn = (e) => on(e) ? e : null;
-function cn(e, t) {
+}, fn = (e) => typeof e == "object" && !!e, pn = (e) => fn(e) ? e : null;
+function mn(e, t) {
 	let n = t ? Date.parse(e.states[t]?.state ?? "") : NaN;
 	return Number.isNaN(n) ? null : n;
 }
-function ln(e) {
+function hn(e) {
 	let t = e.states["zone.home"]?.attributes, [n, r] = [t?.latitude, t?.longitude];
 	return typeof n == "number" && typeof r == "number" ? [n, r] : null;
 }
-function un(e, t) {
-	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = nn.includes(n) && on(r?.clock);
+function gn(e, t) {
+	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = ln.includes(n) && fn(r?.clock);
 	return {
 		status: i ? n : "unavailable",
-		from: sn(r?.from_stop),
-		to: sn(r?.to_stop),
+		from: pn(r?.from_stop),
+		to: pn(r?.to_stop),
 		recent: Array.isArray(r?.recent_stops) ? r.recent_stops : [],
-		clock: i ? r?.clock : an,
-		home: ln(e),
-		homeArrivalMs: cn(e, t?.arrival_at_home),
-		takeoffMs: cn(e, t?.takeoff),
+		clock: i ? r?.clock : dn,
+		home: hn(e),
+		homeArrivalMs: mn(e, t?.arrival_at_home),
+		takeoffMs: mn(e, t?.takeoff),
 		locale: e.locale?.language
 	};
 }
-function dn(e, t, n, r) {
-	let { to: i, home: a, locale: o } = e, s = a ? tn(dt(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
+function _n(e, t, n, r) {
+	let { to: i, home: a, locale: o } = e, s = a ? cn(ft(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
 	switch (e.status) {
 		case "unavailable": return { kind: "unavailable" };
 		case "pre_flight": return {
 			kind: "pre_flight",
-			takeoffIn: e.takeoffMs === null ? null : en(e.takeoffMs - r),
+			takeoffIn: e.takeoffMs === null ? null : sn(e.takeoffMs - r),
 			distance: s
 		};
 		case "landed": return {
@@ -1730,47 +1797,47 @@ function dn(e, t, n, r) {
 	return {
 		kind: "live",
 		atStop: l,
-		arrival: u > rn ? `Santa will arrive in ${$t(u)}` : null,
+		arrival: u > un ? `Santa will arrive in ${on(u)}` : null,
 		gifts: $(t.presents, o),
 		stop: i ? `${i.city}, ${i.region}` : "",
-		countdown: i ? en(c(l ? i.departure : i.arrival)) : "",
+		countdown: i ? sn(c(l ? i.departure : i.arrival)) : "",
 		location: l && i ? `${i.city}, ${i.region}` : "In flight",
 		distance: s
 	};
 }
-function fn(e, t, n = {}) {
-	let r = Kt(e.clock, t), i = Xt(e.from, e.to, r), a = e.status === "flying" || e.status === "at_stop";
+function vn(e, t, n = {}) {
+	let r = Qt(e.clock, t), i = nn(e.from, e.to, r), a = e.status === "flying" || e.status === "at_stop";
 	return {
 		status: e.status,
 		scene: n.villageOnly || e.status === "pre_flight" ? "village" : "map",
 		camera: a ? "follow" : "world",
 		leg: i,
 		trail: a ? [[i.lat, i.lng], ...e.recent.map((e) => [e.lat, e.lng])] : [],
-		panel: dn(e, i, r, t)
+		panel: Ut(_n(e, i, r, t), n.show ?? Ht)
 	};
 }
 // src/santa-tracker-card.ts
-var pn = 1200, mn = 1e3, hn = 22, gn = {
+var yn = 1200, bn = 1e3, xn = 22, Sn = {
 	halfW: 48,
 	halfH: 42
-}, _n = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, vn = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, yn = class extends I {
+}, Cn = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, wn = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, Tn = class extends F {
 	constructor(...e) {
-		super(...e), this.config = Vt(void 0), this.ids = null, this.size = {
+		super(...e), this.config = qt(void 0), this.ids = null, this.size = {
 			w: 0,
 			h: 0
 		}, this.resize = new ResizeObserver(() => this.measure()), this.onVisibility = () => this.requestUpdate();
 	}
 	static {
-		this.styles = Gt;
+		this.styles = Zt;
 	}
 	set hass(e) {
-		this.ids = Wt(e), this.snap = un(e, this.ids), this.requestUpdate();
+		this.ids = Xt(e), this.snap = gn(e, this.ids), this.requestUpdate();
 	}
 	setConfig(e) {
-		this.config = Vt(e), this.requestUpdate();
+		this.config = qt(e), this.requestUpdate();
 	}
 	static getConfigForm() {
-		return Ht;
+		return Jt;
 	}
 	getCardSize() {
 		return 6;
@@ -1802,34 +1869,34 @@ var pn = 1200, mn = 1e3, hn = 22, gn = {
 	scheduleTick() {
 		if (this.cancelTick(), document.hidden || !this.isConnected || !this.view) return;
 		let e = () => this.requestUpdate();
-		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, mn);
+		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, bn);
 	}
 	willUpdate() {
 		if (!this.snap || !this.ids) {
 			this.view = void 0;
 			return;
 		}
-		let e = Date.now(), t = fn(this.snap, e, this.config);
+		let e = Date.now(), t = vn(this.snap, e, this.config);
 		this.view = t;
 		let { w: n, h: r } = this.size;
 		if (!n || !r || t.scene === "village") {
 			this.mode = this.tween = void 0, this.camera = void 0;
 			return;
 		}
-		let i = t.camera === "follow" ? Ye(n, r, t.leg.lat, t.leg.lng, Je(n, r, this.panelBox, gn)) : Ke(n, r, this.snap.home?.[1] ?? 0);
-		this.mode && this.mode !== t.camera && this.camera && !vn() && (this.tween = {
+		let i = t.camera === "follow" ? Xe(n, r, t.leg.lat, t.leg.lng, Ye(n, r, this.panelBox, Sn)) : qe(n, r, this.snap.home?.[1] ?? 0);
+		this.mode && this.mode !== t.camera && this.camera && !wn() && (this.tween = {
 			from: this.camera,
 			start: e
 		}), this.mode = t.camera;
-		let a = this.tween ? (e - this.tween.start) / pn : 1;
-		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ze(this.tween.from, i, _n(a)) : i;
+		let a = this.tween ? (e - this.tween.start) / yn : 1;
+		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Qe(this.tween.from, i, Cn(a)) : i;
 	}
 	firstUpdated() {
 		this.observeRoot();
 	}
 	updated() {
 		let e = this.renderRoot.querySelector("santa-panel") ?? void 0;
-		e !== this.observedPanel && (this.observedPanel && this.resize.unobserve(this.observedPanel), e && this.resize.observe(e), this.observedPanel = e), this.scheduleTick();
+		e !== this.observedPanel && (this.observedPanel && this.resize.unobserve(this.observedPanel), e ? this.resize.observe(e) : this.panelBox = void 0, this.observedPanel = e), this.scheduleTick();
 	}
 	measure() {
 		let e = this.renderRoot.querySelector(".root");
@@ -1852,22 +1919,21 @@ var pn = 1200, mn = 1e3, hn = 22, gn = {
 		}));
 	}
 	render() {
-		return D`<ha-card @click=${this.openMoreInfo}>
+		return E`<ha-card @click=${this.openMoreInfo}>
       <div class="root">${this.renderContent()}</div>
     </ha-card>`;
 	}
 	renderContent() {
 		let { view: e, camera: t, snap: n } = this;
-		if (!this.ids || !n) return D`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
+		if (!this.ids || !n) return E`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
 		let { w: r, h: i } = this.size;
-		if (e?.scene === "village" && r) return D`<santa-village .width=${r} .height=${i}></santa-village>
-        <santa-panel .model=${e.panel}></santa-panel>`;
-		if (!e || !t || !r) return D``;
-		let a = e.camera === "follow", o = a ? H(V(e.leg.lat, e.leg.lng), t, r, i) : Qe(t, r, i, !0), s = a ? o : {
+		if (e?.scene === "village" && r) return E`<santa-village .width=${r} .height=${i}></santa-village>${this.renderPanel()}`;
+		if (!e || !t || !r) return E``;
+		let a = e.camera === "follow", o = a ? V(B(e.leg.lat, e.leg.lng), t, r, i) : $e(t, r, i, !0), s = a ? o : {
 			x: o.x,
-			y: o.y - hn
+			y: o.y - xn
 		};
-		return D`
+		return E`
       <santa-map
         .camera=${t}
         .width=${r}
@@ -1878,19 +1944,23 @@ var pn = 1200, mn = 1e3, hn = 22, gn = {
         .nextStop=${a ? n.to : null}
         .showTrail=${a}
       ></santa-map>
-      ${e.status === "unavailable" ? D`` : D`<santa-sleigh
+      ${e.status === "unavailable" ? E`` : E`<santa-sleigh
             .heading=${e.leg.heading}
             .status=${e.leg.status}
-            style=${L({ transform: `translate(${s.x}px, ${s.y}px)` })}
+            style=${I({ transform: `translate(${s.x}px, ${s.y}px)` })}
           ></santa-sleigh>`}
-      <santa-panel .model=${e.panel}></santa-panel>
+      ${this.renderPanel()}
     `;
 	}
+	renderPanel() {
+		let e = this.view?.panel;
+		return e ? E`<santa-panel .model=${e}></santa-panel>` : O;
+	}
 };
-customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", yn), window.customCards ??= [], window.customCards.push({
+customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", Tn), window.customCards ??= [], window.customCards.push({
 	type: "santa-tracker-card",
 	name: "Santa Tracker",
 	description: "Follow Santa's sleigh around the world on Christmas Eve.",
 	preview: !0
 }));
-export { yn as SantaTrackerCard };
+export { Tn as SantaTrackerCard };

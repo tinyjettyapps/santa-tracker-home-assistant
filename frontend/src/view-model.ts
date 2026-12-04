@@ -4,7 +4,9 @@ import { distanceKm } from "./core/geo";
 import { legState } from "./core/leg";
 import { aboutHours, countdown, formatInt, formatKm } from "./core/format";
 import type { ClockAttr, LatLng, LegState, Status, StopAttr } from "./core/types";
+import type { CardConfig } from "./config";
 import type { Hass, SantaEntityIds } from "./entities";
+import { ALL_FIELDS, visiblePanel, type PanelModel } from "./panel-model";
 
 export type CameraMode = "world" | "follow";
 export type Scene = "village" | "map";
@@ -22,28 +24,13 @@ export type Snapshot = {
   locale?: string;
 };
 
-export type PanelModel =
-  | { kind: "unavailable" }
-  | { kind: "pre_flight"; takeoffIn: string | null; distance: string | null }
-  | { kind: "landed"; gifts: string }
-  | {
-      kind: "live";
-      atStop: boolean;
-      arrival: string | null;
-      gifts: string;
-      stop: string;
-      countdown: string;
-      location: string;
-      distance: string | null;
-    };
-
 export type FrameView = {
   status: Snapshot["status"];
   scene: Scene;
   camera: CameraMode;
   leg: LegState;
   trail: LatLng[];
-  panel: PanelModel;
+  panel: PanelModel | null;
 };
 
 const STATUSES: Status[] = ["pre_flight", "flying", "at_stop", "landed"];
@@ -111,7 +98,7 @@ function panelFor(snap: Snapshot, leg: LegState, santaMs: number, realMs: number
   };
 }
 
-export function frameView(snap: Snapshot, realMs: number, opts: { villageOnly?: boolean } = {}): FrameView {
+export function frameView(snap: Snapshot, realMs: number, opts: Partial<CardConfig> = {}): FrameView {
   const santaMs = santaNow(snap.clock, realMs);
   const leg = legState(snap.from, snap.to, santaMs);
   const live = snap.status === "flying" || snap.status === "at_stop";
@@ -121,6 +108,6 @@ export function frameView(snap: Snapshot, realMs: number, opts: { villageOnly?: 
     camera: live ? "follow" : "world",
     leg,
     trail: live ? [[leg.lat, leg.lng], ...snap.recent.map((s): LatLng => [s.lat, s.lng])] : [],
-    panel: panelFor(snap, leg, santaMs, realMs),
+    panel: visiblePanel(panelFor(snap, leg, santaMs, realMs), opts.show ?? ALL_FIELDS),
   };
 }

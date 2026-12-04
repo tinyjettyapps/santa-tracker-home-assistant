@@ -48,6 +48,11 @@ describe("frameView", () => {
     expect(frameView(snap(), midLeg, { villageOnly: true }).scene).toBe("village");
   });
 
+  it("drops the panel when the card hides every field", () => {
+    const show = { takeoff: false, distance: false, arrival: false, gifts: false, location: false, next_stop: false };
+    expect(frameView(snap(), midLeg, { show }).panel).toBeNull();
+  });
+
   it("interpolates presents between stops", () => {
     const view = frameView(snap(), midLeg);
     expect(view.leg.presents).toBeGreaterThan(PROVIDENIYA.presents_delivered);
@@ -72,23 +77,23 @@ describe("frameView", () => {
 
   it("shows arrival in about hours", () => {
     const panel = frameView(snap(), HOME_ARRIVAL - 15.5 * 3_600_000).panel;
-    expect(panel.kind === "live" && panel.arrival).toBe("Santa will arrive in about 15½ hours");
+    expect(panel?.kind === "live" && panel.arrival).toBe("Santa will arrive in about 15½ hours");
   });
 
   it("drops arrival in the last ten minutes", () => {
     const panel = frameView(snap(), HOME_ARRIVAL - 5 * 60_000).panel;
-    expect(panel.kind === "live" && panel.arrival).toBeNull();
+    expect(panel?.kind === "live" && panel.arrival).toBeNull();
   });
 
   it("reports live distance from home", () => {
     const panel = frameView(snap(), midLeg).panel;
-    expect(panel.kind === "live" && panel.distance).toMatch(/^[\d,]+ km$/);
+    expect(panel?.kind === "live" && panel.distance).toMatch(/^[\d,]+ km$/);
   });
 
   it("converts countdowns to real time in preview", () => {
     const real = TAKEOFF + (ANADYR.arrival - 120_000 - TAKEOFF) / 60;
     const panel = frameView(snap({ speed: 60, anchor: TAKEOFF }), real).panel;
-    expect(panel.kind === "live" && panel.countdown).toBe("0:02");
+    expect(panel?.kind === "live" && panel.countdown).toBe("0:02");
   });
 
   it("counts down to takeoff before flight", () => {

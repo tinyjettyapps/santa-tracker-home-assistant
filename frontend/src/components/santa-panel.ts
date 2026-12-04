@@ -2,8 +2,7 @@
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { panelStyles } from "../styles/panel-styles";
 import { PIN_PATH } from "./icons";
-import type { PanelModel } from "../view-model";
-
+import type { PanelModel } from "../panel-model";
 
 const pinIcon = html`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
   <path d=${PIN_PATH} fill="#FFFEAB" />
@@ -47,24 +46,41 @@ export class SantaPanel extends LitElement {
         return html`<div class="grow">${field("Gifts delivered", m.gifts)}</div>
           <hr />
           <h2>See you next year</h2>`;
-      case "live":
-        return html`<div class="grow">
-            ${m.arrival === null ? nothing : field("Arrival", m.arrival, "wide")}
-            ${field("Gifts delivered", m.gifts)}
-            ${field("Current location", m.distance ? `${m.location} · ${m.distance}` : m.location, "wide")}
-          </div>
-          <hr />
-          <div class="sides grow">
-            <div>
-              <h1>${m.atStop ? "Current stop" : "Next stop"}</h1>
-              <div class="icon">${m.atStop ? pinIcon : transitIcon}<h2>${m.stop}</h2></div>
-            </div>
-            <div>
-              <h1>${m.atStop ? "Departing in" : "Arriving in"}</h1>
-              <h2>${m.countdown}</h2>
-            </div>
-          </div>`;
+      case "live": {
+        const top = this.liveStats(m);
+        const next =
+          m.stop === null
+            ? nothing
+            : html`<div class="sides grow">
+                <div>
+                  <h1>${m.atStop ? "Current stop" : "Next stop"}</h1>
+                  <div class="icon">${m.atStop ? pinIcon : transitIcon}<h2>${m.stop}</h2></div>
+                </div>
+                <div>
+                  <h1>${m.atStop ? "Departing in" : "Arriving in"}</h1>
+                  <h2>${m.countdown}</h2>
+                </div>
+              </div>`;
+        return html`${top}${top === nothing || next === nothing ? nothing : html`<hr />`}${next}`;
+      }
     }
+  }
+
+  private liveStats(m: Extract<PanelModel, { kind: "live" }>) {
+    const { arrival, gifts, location, distance } = m;
+    if (arrival === null && gifts === null && location === null && distance === null) {
+      return nothing;
+    }
+    const place =
+      location === null
+        ? distance === null
+          ? nothing
+          : field("Distance from home", distance, "wide")
+        : field("Current location", distance === null ? location : `${location} · ${distance}`, "wide");
+    return html`<div class="grow">
+      ${arrival === null ? nothing : field("Arrival", arrival, "wide")}
+      ${gifts === null ? nothing : field("Gifts delivered", gifts)} ${place}
+    </div>`;
   }
 }
 

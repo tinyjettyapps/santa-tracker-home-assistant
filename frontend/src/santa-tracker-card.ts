@@ -2,7 +2,7 @@
  * custom:santa-tracker-card. State comes from the santa_tracker sensors; position, presents and
  * countdowns are recomputed per frame from the stop attributes and the clock attribute.
  */
-import { html, LitElement, type TemplateResult } from "lit";
+import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import "./components/santa-map";
 import "./components/santa-panel";
@@ -167,6 +167,8 @@ export class SantaTrackerCard extends LitElement {
       }
       if (panel) {
         this.resize.observe(panel);
+      } else {
+        this.panelBox = undefined;
       }
       this.observedPanel = panel;
     }
@@ -214,8 +216,7 @@ export class SantaTrackerCard extends LitElement {
     }
     const { w, h } = this.size;
     if (view?.scene === "village" && w) {
-      return html`<santa-village .width=${w} .height=${h}></santa-village>
-        <santa-panel .model=${view.panel}></santa-panel>`;
+      return html`<santa-village .width=${w} .height=${h}></santa-village>${this.renderPanel()}`;
     }
     if (!view || !camera || !w) {
       return html``;
@@ -243,8 +244,13 @@ export class SantaTrackerCard extends LitElement {
             .status=${view.leg.status}
             style=${styleMap({ transform: `translate(${parked.x}px, ${parked.y}px)` })}
           ></santa-sleigh>`}
-      <santa-panel .model=${view.panel}></santa-panel>
+      ${this.renderPanel()}
     `;
+  }
+
+  private renderPanel() {
+    const panel = this.view?.panel;
+    return panel ? html`<santa-panel .model=${panel}></santa-panel>` : nothing;
   }
 }
 

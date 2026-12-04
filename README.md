@@ -21,6 +21,20 @@ The card finds the integration's entities on its own and uses `zone.home` for th
 | Option | Default | Description |
 |---|---|---|
 | `village_only` | `false` | Always show Santa's Village, including during the flight. The panel still shows live stats. Also available in the visual editor as **Always show Santa's Village**. |
+| `show_takeoff` | `true` | Takeoff countdown before the flight. |
+| `show_distance` | `true` | Distance from home, before and during the flight. |
+| `show_arrival` | `true` | Estimate of when Santa reaches your home. |
+| `show_gifts` | `true` | Gifts delivered, during the flight and after landing. |
+| `show_location` | `true` | Santa's current location during the flight. |
+| `show_next_stop` | `true` | Next or current stop with its arriving or departing countdown. |
+
+Every option is a toggle in the visual editor, set per card. The panel is hidden when all of its fields for the current status are off, for example a small card with `show_takeoff: false` and `show_distance: false` shows the village with no panel before takeoff. A lost signal is always reported.
+
+```yaml
+type: custom:santa-tracker-card
+show_distance: false
+show_arrival: false
+```
 
 | Status | Scene | Panel |
 |---|---|---|

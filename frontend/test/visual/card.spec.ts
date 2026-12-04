@@ -75,6 +75,32 @@ test("shows the village during the flight when village_only is set", async ({ pa
   await expect(card.locator("santa-map")).toHaveCount(0);
 });
 
+const ALL_OFF = Object.fromEntries(
+  ["takeoff", "distance", "arrival", "gifts", "location", "next_stop"].map((f) => [`show_${f}`, false]),
+);
+
+test("shows only the enabled panel fields", async ({ page }) => {
+  await mount(page, mockHass("pre_flight"), 480, { config: { show_distance: false } });
+  const panel = page.locator("santa-tracker-card santa-panel");
+  await expect(panel).toContainText("Takeoff in");
+  await expect(panel).not.toContainText("Distance from home");
+});
+
+test("recentres Santa when the panel is switched off", async ({ page }) => {
+  await mount(page, mockHass("flying"), SHORT_CARD.width, { height: SHORT_CARD.height });
+  const card = page.locator("santa-tracker-card");
+  await page.evaluate((config) => {
+    const el = document.querySelector("santa-tracker-card") as unknown as { setConfig(c: unknown): void };
+    el.setConfig({ type: "custom:santa-tracker-card", ...config });
+  }, ALL_OFF);
+  await page.clock.runFor(100);
+  await expect(card.locator("santa-panel")).toHaveCount(0);
+  const box = (await card.boundingBox())!;
+  const sleigh = (await card.locator("santa-sleigh").boundingBox())!;
+  expect(Math.abs(sleigh.x + sleigh.width / 2 - (box.x + box.width / 2))).toBeLessThan(2);
+  expect(Math.abs(sleigh.y + sleigh.height / 2 - (box.y + box.height / 2))).toBeLessThan(2);
+});
+
 test("renders setup hint without entities", async ({ page }) => {
   await mount(page, emptyHass(), 480);
   await expect(page.getByText("Santa Tracker integration is not set up")).toBeVisible();
