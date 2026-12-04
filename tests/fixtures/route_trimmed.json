@@ -1,0 +1,121 @@
+{
+ "destinations": [
+  {
+   "id": "takeoff",
+   "arrival": 1577181600000,
+   "departure": 1577181600000,
+   "population": 0,
+   "presentsDelivered": 0,
+   "city": "Santa's Village",
+   "region": "North Pole",
+   "location": {
+    "lat": 84.6,
+    "lng": 168
+   }
+  },
+  {
+   "id": "provideniya",
+   "arrival": 1577182140000,
+   "departure": 1577182200000,
+   "population": 3000,
+   "presentsDelivered": 40581,
+   "city": "Provideniya",
+   "region": "Russia",
+   "location": {
+    "lat": 64.436249,
+    "lng": -173.233337
+   }
+  },
+  {
+   "id": "anadyr",
+   "arrival": 1577182500000,
+   "departure": 1577182560000,
+   "population": 10300,
+   "presentsDelivered": 179911,
+   "city": "Anadyr",
+   "region": "Russia",
+   "location": {
+    "lat": 64.736656,
+    "lng": 177.477371
+   }
+  },
+  {
+   "id": "petropavlovsk-kamchatsky",
+   "arrival": 1577182860000,
+   "departure": 1577182920000,
+   "population": 187000,
+   "presentsDelivered": 2709500,
+   "city": "Petropavlovsk-Kamchatskiy",
+   "region": "Russia",
+   "location": {
+    "lat": 53.061562,
+    "lng": 158.622482
+   }
+  },
+  {
+   "id": "bikini",
+   "arrival": 1577183220000,
+   "departure": 1577183280000,
+   "population": 1000,
+   "presentsDelivered": 2723027,
+   "city": "Bikini Atoll",
+   "region": "Marshall Islands",
+   "location": {
+    "lat": 11.626074,
+    "lng": 165.545318
+   }
+  },
+  {
+   "id": "majuro",
+   "arrival": 1577183520000,
+   "departure": 1577183580000,
+   "population": 25400,
+   "presentsDelivered": 3066618,
+   "city": "Majuro Atoll",
+   "region": "Marshall Islands",
+   "location": {
+    "lat": 7.110464,
+    "lng": 171.13456
+   }
+  },
+  {
+   "id": "fiji",
+   "arrival": 1577184180000,
+   "departure": 1577184240000,
+   "population": 1000,
+   "presentsDelivered": 3071618,
+   "city": "Suva",
+   "region": "Fiji",
+   "location": {
+    "lat": -18.1,
+    "lng": 178.4
+   }
+  },
+  {
+   "id": "samoa",
+   "arrival": 1577184840000,
+   "departure": 1577184900000,
+   "population": 1000,
+   "presentsDelivered": 3075618,
+   "city": "Apia",
+   "region": "Samoa",
+   "location": {
+    "lat": -13.8,
+    "lng": -171.8
+   }
+  },
+  {
+   "id": "landing",
+   "arrival": 1577271600000,
+   "departure": 1608717600000,
+   "population": 0,
+   "presentsDelivered": 7700000000,
+   "city": "Santa's Village",
+   "region": "North Pole",
+   "location": {
+    "lat": 84.6,
+    "lng": 168
+   }
+  }
+ ]
+}
