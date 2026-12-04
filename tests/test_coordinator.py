@@ -15,6 +15,8 @@ from custom_components.santa_tracker.coordinator import SantaCoordinator
 
 from .common import MINUTE, TAKEOFF, at, mock_api
 
+BROKEN_URL = "https://example.test/route-b.json"
+
 
 def route_calls(aioclient_mock: AiohttpClientMocker) -> int:
     return sum(1 for call in aioclient_mock.mock_calls if "example.test" in str(call[1]))
@@ -185,3 +187,42 @@ async def test_no_home_zone(
     mock_api(aioclient_mock, now)
     coordinator = await make_coordinator()
     assert (coordinator.data.home, coordinator.data.home_index) == (None, None)
+
+
+async def test_long_outage_keeps_cached_state(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    aioclient_mock: AiohttpClientMocker,
+    make_coordinator,
+) -> None:
+    now = TAKEOFF + 700_000
+    freezer.move_to(at(now))
+    mock_api(aioclient_mock, now)
+    coordinator = await make_coordinator()
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(INFO_URL, status=503)
+    coordinator._failures = 40
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    assert coordinator.update_interval == timedelta(minutes=30)
+
+
+async def test_malformed_route_keeps_cached_state(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    aioclient_mock: AiohttpClientMocker,
+    make_coordinator,
+) -> None:
+    now = TAKEOFF + 700_000
+    freezer.move_to(at(now))
+    mock_api(aioclient_mock, now)
+    coordinator = await make_coordinator()
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(
+        INFO_URL,
+        json={"status": "OK", "now": now, "takeoff": TAKEOFF, "duration": 1, "route": [BROKEN_URL]},
+    )
+    aioclient_mock.get(BROKEN_URL, json={"destinations": [{"id": "x"}]})
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    assert coordinator.data.state.status == "flying"

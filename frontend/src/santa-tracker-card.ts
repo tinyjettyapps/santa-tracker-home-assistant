@@ -71,13 +71,25 @@ export class SantaTrackerCard extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("visibilitychange", this.onVisibility);
+    if (this.hasUpdated) {
+      this.observeRoot();
+      this.requestUpdate();
+    }
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.resize.disconnect();
+    this.observedPanel = undefined;
     this.cancelTick();
+  }
+
+  private observeRoot(): void {
+    const root = this.renderRoot.querySelector(".root");
+    if (root) {
+      this.resize.observe(root);
+    }
   }
 
   private onVisibility = () => this.requestUpdate();
@@ -133,10 +145,7 @@ export class SantaTrackerCard extends LitElement {
   }
 
   protected firstUpdated(): void {
-    const root = this.renderRoot.querySelector(".root");
-    if (root) {
-      this.resize.observe(root);
-    }
+    this.observeRoot();
   }
 
   protected updated(): void {

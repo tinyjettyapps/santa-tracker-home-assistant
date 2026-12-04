@@ -55,3 +55,21 @@ test("renders setup hint without entities", async ({ page }) => {
   await mount(page, emptyHass(), 480);
   await expect(page.getByText("Santa Tracker integration is not set up")).toBeVisible();
 });
+
+test("tracks host size after being detached and re-attached", async ({ page }) => {
+  await mount(page, mockHass("flying"), 480);
+  const mapWidth = () =>
+    page.evaluate(() => {
+      const card = document.querySelector("santa-tracker-card");
+      const map = card?.shadowRoot?.querySelector("santa-map") as { width?: number } | null;
+      return map?.width;
+    });
+  await page.evaluate(() => {
+    const host = document.getElementById("host")!;
+    const card = host.firstElementChild!;
+    card.remove();
+    host.append(card);
+    host.style.width = "600px";
+  });
+  await expect.poll(mapWidth).toBe(600);
+});

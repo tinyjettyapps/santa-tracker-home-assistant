@@ -39,6 +39,7 @@ STORE_KEY = f"{DOMAIN}.cache"
 DECEMBER_INTERVAL = timedelta(minutes=30)
 OFF_SEASON_INTERVAL = timedelta(hours=6)
 BACKOFF_BASE = timedelta(minutes=5)
+MAX_BACKOFF_EXPONENT = 7
 PREVIEW_SPEEDS = {"1x": 1.0, "60x": 60.0}
 ROUTE_KEYS = ("id", "city", "region", "location", "arrival", "departure", "presentsDelivered")
 HOME_ZONE = "zone.home"
@@ -65,7 +66,13 @@ def _normal_interval() -> timedelta:
 
 
 def _strip(destinations: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [{key: d[key] for key in ROUTE_KEYS} for d in destinations]
+    """Keep only the keys the route needs; reject a route that would not parse."""
+    try:
+        stripped = [{key: d[key] for key in ROUTE_KEYS} for d in destinations]
+        parse_destinations(stripped)
+    except (KeyError, TypeError, ValueError) as err:
+        raise SantaApiError(f"Malformed route: {err!r}") from err
+    return stripped
 
 
 class SantaCoordinator(DataUpdateCoordinator[SantaData]):
@@ -139,7 +146,8 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
     def _on_failure(self, err: SantaApiError) -> None:
         if self._failures == 0 and self._cache:
             _LOGGER.warning("Santa API unavailable, using cached route: %s", err)
-        self.update_interval = min(BACKOFF_BASE * 2**self._failures, _normal_interval())
+        exponent = min(self._failures, MAX_BACKOFF_EXPONENT)
+        self.update_interval = min(BACKOFF_BASE * 2**exponent, _normal_interval())
         self._failures += 1
 
     def _on_success(self) -> None:

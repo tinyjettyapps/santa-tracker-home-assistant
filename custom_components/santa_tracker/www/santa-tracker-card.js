@@ -1348,10 +1348,14 @@ var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
 		return {};
 	}
 	connectedCallback() {
-		super.connectedCallback(), document.addEventListener("visibilitychange", this.onVisibility);
+		super.connectedCallback(), document.addEventListener("visibilitychange", this.onVisibility), this.hasUpdated && (this.observeRoot(), this.requestUpdate());
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this.onVisibility), this.resize.disconnect(), this.cancelTick();
+		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this.onVisibility), this.resize.disconnect(), this.observedPanel = void 0, this.cancelTick();
+	}
+	observeRoot() {
+		let e = this.renderRoot.querySelector(".root");
+		e && this.resize.observe(e);
 	}
 	cancelTick() {
 		window.clearTimeout(this.timer), this.frame !== void 0 && cancelAnimationFrame(this.frame), this.timer = this.frame = void 0;
@@ -1382,8 +1386,7 @@ var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
 		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ye(this.tween.from, i, en(a)) : i;
 	}
 	firstUpdated() {
-		let e = this.renderRoot.querySelector(".root");
-		e && this.resize.observe(e);
+		this.observeRoot();
 	}
 	updated() {
 		let e = this.renderRoot.querySelector("santa-panel") ?? void 0;
