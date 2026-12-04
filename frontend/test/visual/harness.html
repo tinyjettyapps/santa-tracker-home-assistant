@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <body style="margin: 0; background: #fafafa">
+    <div id="host"></div>
+    <script type="module">
+      await import("/santa_tracker/santa-tracker-card.js?v=test");
+      window.mountCard = (hass, width) => {
+        const host = document.getElementById("host");
+        host.style.width = `${width}px`;
+        const card = document.createElement("santa-tracker-card");
+        card.setConfig({});
+        card.hass = hass;
+        host.replaceChildren(card);
+      };
+      window.harnessReady = true;
+    </script>
+  </body>
+</html>

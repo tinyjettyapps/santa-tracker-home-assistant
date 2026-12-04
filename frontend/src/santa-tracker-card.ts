@@ -7,8 +7,17 @@ import { styleMap } from "lit/directives/style-map.js";
 import "./components/santa-map";
 import "./components/santa-panel";
 import "./components/santa-sleigh";
-import { cloudPoint } from "./components/santa-map";
-import { followCamera, lerpCamera, project, toScreen, worldCamera, type Camera } from "./core/projection";
+import {
+  cloudPoint,
+  followCamera,
+  followOffset,
+  lerpCamera,
+  project,
+  toScreen,
+  worldCamera,
+  type Camera,
+  type PanelBox,
+} from "./core/projection";
 import { findSantaEntities, type Hass, type SantaEntityIds } from "./entities";
 import { cardStyles } from "./styles/card-styles";
 import { frameView, readSnapshot, type CameraMode, type FrameView, type Snapshot } from "./view-model";
@@ -16,6 +25,7 @@ import { frameView, readSnapshot, type CameraMode, type FrameView, type Snapshot
 const TWEEN_MS = 1200;
 const SLOW_TICK_MS = 1000;
 const PARKED_LIFT = 22;
+const SLEIGH_BOX = { halfW: 48, halfH: 42 };
 
 type Tween = { from: Camera; start: number };
 
@@ -32,13 +42,11 @@ export class SantaTrackerCard extends LitElement {
   private mode?: CameraMode;
   private tween?: Tween;
   private size = { w: 0, h: 0 };
+  private panelBox?: PanelBox;
+  private observedPanel?: HTMLElement;
   private timer?: number;
   private frame?: number;
-  private resize = new ResizeObserver(([entry]) => {
-    const { width, height } = entry.contentRect;
-    this.size = { w: Math.round(width), h: Math.round(height) };
-    this.requestUpdate();
-  });
+  private resize = new ResizeObserver(() => this.measure());
 
   set hass(hass: Hass) {
     this.ids = findSantaEntities(hass);
@@ -111,7 +119,7 @@ export class SantaTrackerCard extends LitElement {
     }
     const target =
       view.camera === "follow"
-        ? followCamera(w, h, view.leg.lat, view.leg.lng)
+        ? followCamera(w, h, view.leg.lat, view.leg.lng, followOffset(w, h, this.panelBox, SLEIGH_BOX))
         : worldCamera(w, h, this.snap.home?.[1] ?? 0);
     if (this.mode && this.mode !== view.camera && this.camera && !reducedMotion()) {
       this.tween = { from: this.camera, start: now };
@@ -132,7 +140,32 @@ export class SantaTrackerCard extends LitElement {
   }
 
   protected updated(): void {
+    const panel = this.renderRoot.querySelector<HTMLElement>("santa-panel") ?? undefined;
+    if (panel !== this.observedPanel) {
+      if (this.observedPanel) {
+        this.resize.unobserve(this.observedPanel);
+      }
+      if (panel) {
+        this.resize.observe(panel);
+      }
+      this.observedPanel = panel;
+    }
     this.scheduleTick();
+  }
+
+  /* Layout sizes (not transformed rects) so a scaled card editor preview measures the same as the dashboard. */
+  private measure(): void {
+    const root = this.renderRoot.querySelector<HTMLElement>(".root");
+    if (!root) {
+      return;
+    }
+    this.size = { w: root.clientWidth, h: root.clientHeight };
+    const panel = this.observedPanel;
+    this.panelBox =
+      panel && panel.offsetWidth
+        ? { right: panel.offsetLeft + panel.offsetWidth, top: panel.offsetTop }
+        : undefined;
+    this.requestUpdate();
   }
 
   private openMoreInfo(): void {
@@ -157,7 +190,7 @@ export class SantaTrackerCard extends LitElement {
   private renderContent(): TemplateResult {
     const { view, camera, snap } = this;
     if (!this.ids || !snap) {
-      return html`<div class="hint">Add the Santa Tracker integration to start tracking Santa.</div>`;
+      return html`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
     }
     if (!view || !camera || !this.size.w) {
       return html``;
@@ -166,7 +199,7 @@ export class SantaTrackerCard extends LitElement {
     const live = view.camera === "follow";
     const santa = live
       ? toScreen(project(view.leg.lat, view.leg.lng), camera, w, h)
-      : cloudPoint(camera, w, h);
+      : cloudPoint(camera, w, h, true);
     const parked = live ? santa : { x: santa.x, y: santa.y - PARKED_LIFT };
     return html`
       <santa-map

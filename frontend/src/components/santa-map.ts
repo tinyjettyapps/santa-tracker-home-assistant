@@ -3,23 +3,16 @@ import { html, LitElement, nothing, svg, type TemplateResult } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { asset, loadLabels, loadLandPath } from "../assets";
 import { visibleLabels, type Label } from "../core/labels";
-import { project, toScreen, WORLD, type Camera, type Point } from "../core/projection";
+import { cloudPoint, project, toScreen, WORLD, type Camera, type Point } from "../core/projection";
 import { trailSegments } from "../core/trail";
-import { NORTH_POLE, type LatLng, type StopAttr } from "../core/types";
+import type { LatLng, StopAttr } from "../core/types";
 import { mapStyles } from "../styles/map-styles";
 import { PIN_PATH } from "./icons";
 import type { RecentStop } from "../view-model";
 
-const CLOUD_MIN_Y = 64;
 const COPIES = [-WORLD, 0, WORLD];
 
 const at = (p: Point) => styleMap({ transform: `translate(${p.x}px, ${p.y}px)` });
-
-/* The North Pole sits above the world view's top edge, so its cloud is clamped into view. */
-export function cloudPoint(cam: Camera, w: number, h: number): Point {
-  const p = toScreen(project(...NORTH_POLE), cam, w, h);
-  return { x: p.x, y: Math.max(p.y, CLOUD_MIN_Y) };
-}
 
 export class SantaMap extends LitElement {
   static styles = mapStyles;
@@ -80,7 +73,7 @@ export class SantaMap extends LitElement {
         (l) => html`<span class="label ${l.kind}" style=${at(l)}>${l.name}</span>`,
       )}
       ${this.showTrail ? this.renderMarkers() : nothing}
-      <img class="cloud" src=${asset("northpole.png")} style=${at(cloudPoint(cam, w, h))} alt="" />
+      <img class="cloud" src=${asset("northpole.png")} style=${at(cloudPoint(cam, w, h, !this.showTrail))} alt="" />
       ${this.renderHome()}
     `;
   }

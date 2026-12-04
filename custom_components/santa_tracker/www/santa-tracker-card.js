@@ -578,66 +578,78 @@ async function Le(e) {
 	if (!t.ok) throw Error(`${e}: HTTP ${t.status}`);
 	return t;
 }
-var Re = Ie(async () => new DOMParser().parseFromString(await (await Le("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), ze = Ie(async () => await (await Le("labels.json")).json()), z = 1024, Be = 85, Ve = 65, He = 80;
-function B(e, t) {
-	let n = Math.max(-85, Math.min(Be, e)) * Math.PI / 180;
+var Re = Ie(async () => new DOMParser().parseFromString(await (await Le("world.svg")).text(), "image/svg+xml").querySelector("path")?.getAttribute("d") ?? ""), ze = Ie(async () => await (await Le("labels.json")).json()), z = [84.6, 168], B = .3, Be = .7, V = 1024, Ve = 85, He = 65, Ue = 80, We = 64;
+function H(e, t) {
+	let n = Math.max(-85, Math.min(Ve, e)) * Math.PI / 180;
 	return {
-		x: (t + 180) / 360 * z,
-		y: z / 2 - z / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
+		x: (t + 180) / 360 * V,
+		y: V / 2 - V / (2 * Math.PI) * Math.log(Math.tan(Math.PI / 4 + n / 2))
 	};
 }
-function Ue(e, t, n) {
-	let r = e / z;
+function Ge(e, t, n) {
+	let r = e / V;
 	return {
-		cx: B(0, n).x,
-		cy: B(He, 0).y + t / 2 / r,
+		cx: H(0, n).x,
+		cy: H(Ue, 0).y + t / 2 / r,
 		scale: r
 	};
 }
-function We(e, t, n, r) {
-	let { x: i, y: a } = B(n, r);
+function Ke(e, t, n, r) {
+	if (!n || n.top >= t / 2 + r.halfH || n.right <= e / 2 - r.halfW) return 0;
+	let i = Math.min((n.right + e) / 2, e - r.halfW);
+	return Math.max(0, i - e / 2);
+}
+function qe(e, t, n, r, i = 0) {
+	let { x: a, y: o } = H(n, r), s = e / (He / 360 * V);
 	return {
-		cx: i,
-		cy: a,
-		scale: e / (Ve / 360 * z)
+		cx: a - i / s,
+		cy: o,
+		scale: s
 	};
 }
-function Ge(e, t) {
-	return e + Math.round((t - e) / z) * z;
+function Je(e, t) {
+	return e + Math.round((t - e) / V) * V;
 }
-function V(e, t, n, r) {
+function U(e, t, n, r) {
 	return {
-		x: (Ge(e.x, t.cx) - t.cx) * t.scale + n / 2,
+		x: (Je(e.x, t.cx) - t.cx) * t.scale + n / 2,
 		y: (e.y - t.cy) * t.scale + r / 2
 	};
 }
-function Ke(e, t, n) {
+function Ye(e, t, n) {
 	return {
-		cx: e.cx + (Ge(t.cx, e.cx) - e.cx) * n,
+		cx: e.cx + (Je(t.cx, e.cx) - e.cx) * n,
 		cy: e.cy + (t.cy - e.cy) * n,
 		scale: e.scale * (t.scale / e.scale) ** n
 	};
 }
+function Xe(e, t, n, r) {
+	let i = U(H(...z), e, t, n);
+	return r ? {
+		x: i.x,
+		y: Math.max(i.y, We)
+	} : i;
+}
 // src/core/labels.ts
-var qe = 256, Je = {
+var Ze = 256, Qe = {
 	country: 6.2,
 	ocean: 8
-}, Ye = 14, Xe = 4;
-function Ze(e) {
-	return Math.log2(z * e.scale / qe);
+}, $e = 14, et = 4;
+function tt(e) {
+	return Math.log2(V * e.scale / Ze);
 }
-var Qe = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
-function $e(e, t, n, r) {
-	let i = Ze(t), a = [], o = [];
+var nt = (e, t) => e.left < t.right && t.left < e.right && e.top < t.bottom && t.top < e.bottom;
+function rt(e, t, n, r) {
+	let i = tt(t), a = [], o = [];
 	for (let s of e) {
 		if (s.min > i) continue;
-		let { x: e, y: c } = V(B(s.lat, s.lng), t, n, r), l = s.name.length * Je[s.kind] / 2 + Xe, u = {
+		let { x: e, y: c } = U(H(s.lat, s.lng), t, n, r), l = s.name.length * Qe[s.kind] / 2 + et, u = {
 			left: e - l,
 			right: e + l,
-			top: c - Ye / 2,
-			bottom: c + Ye / 2
+			top: c - $e / 2,
+			bottom: c + $e / 2
 		};
-		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => Qe(e, u)) || (o.push(u), a.push({
+		u.right < 0 || u.left > n || u.bottom < 0 || u.top > r || o.some((e) => nt(e, u)) || (o.push(u), a.push({
 			...s,
 			x: e,
 			y: c
@@ -646,66 +658,66 @@ function $e(e, t, n, r) {
 	return a;
 }
 // src/core/geo.ts
-var et = 6378.137, H = (e) => e * Math.PI / 180, U = (e) => e * 180 / Math.PI;
-function tt(e, t, n) {
+var it = 6378.137, W = (e) => e * Math.PI / 180, G = (e) => e * 180 / Math.PI;
+function at(e, t, n) {
 	let r = n - t;
 	return ((e - t) % r + r) % r + t;
 }
-function W([e, t], [n, r]) {
-	let [i, a] = [H(e), H(n)], o = i - a, s = H(t) - H(r);
+function ot([e, t], [n, r]) {
+	let [i, a] = [W(e), W(n)], o = i - a, s = W(t) - W(r);
 	return 2 * Math.asin(Math.sqrt(Math.sin(o / 2) ** 2 + Math.cos(i) * Math.cos(a) * Math.sin(s / 2) ** 2));
 }
-function nt([e, t], [n, r]) {
-	let [i, a] = [H(e), H(n)], o = H(r) - H(t);
-	return tt(U(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
+function st([e, t], [n, r]) {
+	let [i, a] = [W(e), W(n)], o = W(r) - W(t);
+	return at(G(Math.atan2(Math.sin(o) * Math.cos(a), Math.cos(i) * Math.sin(a) - Math.sin(i) * Math.cos(a) * Math.cos(o))), -180, 180);
 }
-function rt(e, t, n) {
-	let r = W(e, t), i = Math.sin(r);
+function ct(e, t, n) {
+	let r = ot(e, t), i = Math.sin(r);
 	if (i < 1e-6) return e;
 	let [a, o, s, c] = [
-		H(e[0]),
-		H(e[1]),
-		H(t[0]),
-		H(t[1])
+		W(e[0]),
+		W(e[1]),
+		W(t[0]),
+		W(t[1])
 	], l = Math.sin((1 - n) * r) / i, u = Math.sin(n * r) / i, d = l * Math.cos(a) * Math.cos(o) + u * Math.cos(s) * Math.cos(c), f = l * Math.cos(a) * Math.sin(o) + u * Math.cos(s) * Math.sin(c), ee = l * Math.sin(a) + u * Math.sin(s);
-	return [U(Math.atan2(ee, Math.sqrt(d * d + f * f))), U(Math.atan2(f, d))];
+	return [G(Math.atan2(ee, Math.sqrt(d * d + f * f))), G(Math.atan2(f, d))];
 }
-function it(e, t) {
-	return W(e, t) * et;
+function lt(e, t) {
+	return ot(e, t) * it;
 }
-var at = 12;
-function ot(e) {
+var ut = 12;
+function dt(e) {
 	let t = [];
 	for (let n of e) {
 		let e = t.at(-1);
 		t.push(e ? {
-			x: n.x + Math.round((e.x - n.x) / z) * z,
+			x: n.x + Math.round((e.x - n.x) / V) * V,
 			y: n.y
 		} : n);
 	}
 	return t;
 }
-function st(e, t, n, r, i) {
-	let a = ot(Array.from({ length: 13 }, (n, r) => {
-		let [i, a] = rt(e, t, r / at);
-		return B(i, a);
-	})), o = V(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
+function ft(e, t, n, r, i) {
+	let a = dt(Array.from({ length: 13 }, (n, r) => {
+		let [i, a] = ct(e, t, r / ut);
+		return H(i, a);
+	})), o = U(a[0], n, r, i).x - ((a[0].x - n.cx) * n.scale + r / 2);
 	return a.map((e, t) => {
 		let a = (e.x - n.cx) * n.scale + r / 2 + o, s = (e.y - n.cy) * n.scale + i / 2;
 		return `${t ? "L" : "M"}${a.toFixed(1)},${s.toFixed(1)}`;
 	}).join("");
 }
-function ct(e, t, n, r) {
+function pt(e, t, n, r) {
 	return e.slice(0, 21).flatMap((i, a) => {
 		let o = e[a + 1];
 		return !o || a >= 20 ? [] : [{
-			d: st(i, o, t, n, r),
+			d: ft(i, o, t, n, r),
 			opacity: 1 - a / 20
 		}];
 	});
 }
-// src/core/types.ts
-var G = [84.6, 168], lt = .3, ut = .7, dt = o`
+// src/styles/map-styles.ts
+var mt = o`
   :host {
     position: absolute;
     inset: 0;
@@ -767,28 +779,20 @@ var G = [84.6, 168], lt = .3, ut = .7, dt = o`
     border-radius: 4px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   }
-`, ft = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", pt = 64, mt = [
-	-z,
+`, ht = "M7.1 3.60004C7.1 1.80004 5.6 0.300049 3.8 0.300049C2 0.300049 0.5 1.80004 0.5 3.60004C0.5 4.50004 0.8 5.20005 1.4 5.80005L3.9 8.90005L6.4 5.80005C6.7 5.30005 7.1 4.50004 7.1 3.60004ZM3.7 4.80005C3.1 4.80005 2.5 4.30004 2.5 3.60004C2.5 3.00004 3 2.40005 3.7 2.40005C4.3 2.40005 4.9 2.90004 4.9 3.60004C4.9 4.30004 4.3 4.80005 3.7 4.80005Z", gt = [
+	-V,
 	0,
-	z
-], K = (e) => L({ transform: `translate(${e.x}px, ${e.y}px)` });
-function ht(e, t, n) {
-	let r = V(B(...G), e, t, n);
-	return {
-		x: r.x,
-		y: Math.max(r.y, pt)
-	};
-}
-var gt = class extends I {
+	V
+], K = (e) => L({ transform: `translate(${e.x}px, ${e.y}px)` }), _t = class extends I {
 	constructor(...e) {
 		super(...e), this.camera = {
-			cx: z / 2,
-			cy: z / 2,
+			cx: V / 2,
+			cy: V / 2,
 			scale: 1
 		}, this.width = 0, this.height = 0, this.home = null, this.trail = [], this.recentStops = [], this.nextStop = null, this.showTrail = !1, this.land = "", this.labels = [];
 	}
 	static {
-		this.styles = dt;
+		this.styles = mt;
 	}
 	static {
 		this.properties = {
@@ -808,7 +812,7 @@ var gt = class extends I {
 		super.connectedCallback(), Re().then((e) => this.land = e, console.error), ze().then((e) => this.labels = e, console.error);
 	}
 	screen(e, t) {
-		return V(B(e, t), this.camera, this.width, this.height);
+		return U(H(e, t), this.camera, this.width, this.height);
 	}
 	render() {
 		let { camera: e, width: t, height: n } = this, r = `translate(${t / 2} ${n / 2}) scale(${e.scale}) translate(${-e.cx} ${-e.cy})`;
@@ -825,17 +829,17 @@ var gt = class extends I {
             vector-effect="non-scaling-stroke"
           ></path>
         </defs>
-        <g transform=${r}>${mt.map((e) => ye`<use href="#land" x=${e}></use>`)}</g>
+        <g transform=${r}>${gt.map((e) => ye`<use href="#land" x=${e}></use>`)}</g>
         ${this.showTrail ? this.renderTrail() : k}
       </svg>
-      ${$e(this.labels, e, t, n).map((e) => D`<span class="label ${e.kind}" style=${K(e)}>${e.name}</span>`)}
+      ${rt(this.labels, e, t, n).map((e) => D`<span class="label ${e.kind}" style=${K(e)}>${e.name}</span>`)}
       ${this.showTrail ? this.renderMarkers() : k}
-      <img class="cloud" src=${R("northpole.png")} style=${K(ht(e, t, n))} alt="" />
+      <img class="cloud" src=${R("northpole.png")} style=${K(Xe(e, t, n, !this.showTrail))} alt="" />
       ${this.renderHome()}
     `;
 	}
 	renderTrail() {
-		return ct(this.trail, this.camera, this.width, this.height).map((e) => ye`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
+		return pt(this.trail, this.camera, this.width, this.height).map((e) => ye`<path class="trail" d=${e.d} opacity=${e.opacity}></path>`);
 	}
 	renderMarkers() {
 		let e = this.nextStop;
@@ -844,13 +848,13 @@ var gt = class extends I {
 	}
 	renderHome() {
 		return this.home ? D`<svg class="pin" width="20" height="26" viewBox="0 0 8 9" style=${K(this.screen(...this.home))}>
-      <path d=${ft} fill="#db4437"></path>
+      <path d=${ht} fill="#db4437"></path>
     </svg>` : k;
 	}
 };
-customElements.get("santa-map") || customElements.define("santa-map", gt);
+customElements.get("santa-map") || customElements.define("santa-map", _t);
 // src/styles/panel-styles.ts
-var _t = o`
+var vt = o`
   :host {
     display: block;
     width: 232px;
@@ -935,9 +939,9 @@ var _t = o`
       display: none;
     }
   }
-`, vt = D`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
-  <path d=${ft} fill="#FFFEAB" />
-</svg>`, yt = D`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+`, yt = D`<svg width="10" height="13" viewBox="0 0 8 9" fill="none">
+  <path d=${ht} fill="#FFFEAB" />
+</svg>`, bt = D`<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
   <path
     d="M0.599609 8.59996H3.19961C4.19961 8.59996 4.99961 7.39995 4.99961 5.99995V5.29996C4.99961 3.89996 5.79961 2.69995 6.79961 2.69995H9.09961"
     stroke="#FFFEAB"
@@ -946,12 +950,12 @@ var _t = o`
   />
   <path d="M8.39941 5.29996L12.8994 2.69995L8.39941 0.199951V5.29996Z" fill="#FFFEAB" />
 </svg>`, q = (e, t, n = "") => D`<h1 class=${n}>${e}</h1>
-    <h2 class=${n}>${t}</h2>`, bt = class extends I {
+    <h2 class=${n}>${t}</h2>`, xt = class extends I {
 	constructor(...e) {
 		super(...e), this.model = { kind: "unavailable" };
 	}
 	static {
-		this.styles = _t;
+		this.styles = vt;
 	}
 	static {
 		this.properties = { model: { attribute: !1 } };
@@ -979,7 +983,7 @@ var _t = o`
           <div class="sides grow">
             <div>
               <h1>${e.atStop ? "Current stop" : "Next stop"}</h1>
-              <div class="icon">${e.atStop ? vt : yt}<h2>${e.stop}</h2></div>
+              <div class="icon">${e.atStop ? yt : bt}<h2>${e.stop}</h2></div>
             </div>
             <div>
               <h1>${e.atStop ? "Departing in" : "Arriving in"}</h1>
@@ -989,9 +993,9 @@ var _t = o`
 		}
 	}
 };
-customElements.get("santa-panel") || customElements.define("santa-panel", bt);
+customElements.get("santa-panel") || customElements.define("santa-panel", xt);
 // src/core/direction.ts
-var xt = [
+var St = [
 	"n",
 	"ne",
 	"e",
@@ -1000,14 +1004,14 @@ var xt = [
 	"sw",
 	"w",
 	"nw"
-], St = 22.5;
-function Ct(e) {
+], Ct = 22.5;
+function wt(e) {
 	if (Number.isNaN(e)) return "s";
-	let t = ((e + St) % 360 + 360) % 360;
-	return xt[Math.floor(t / 360 * xt.length)];
+	let t = ((e + Ct) % 360 + 360) % 360;
+	return St[Math.floor(t / 360 * St.length)];
 }
 // src/styles/sleigh-styles.ts
-var wt = o`
+var Tt = o`
   :host {
     display: block;
     pointer-events: none;
@@ -1091,12 +1095,12 @@ var wt = o`
     90% { transform: translateY(4px); }
     100% { transform: translateY(0); }
   }
-`, J = (e) => `url("${R(e)}")`, Tt = class extends I {
+`, J = (e) => `url("${R(e)}")`, Et = class extends I {
 	constructor(...e) {
 		super(...e), this.heading = 0, this.status = "pre_flight";
 	}
 	static {
-		this.styles = wt;
+		this.styles = Tt;
 	}
 	static {
 		this.properties = {
@@ -1108,7 +1112,7 @@ var wt = o`
 		if (this.status === "at_stop") return D`<div id="outer">
         <div class="presents" style=${L({ backgroundImage: J(`sleigh/chimney${Math.floor(Math.abs(this.heading) % 2)}.gif`) })}></div>
       </div>`;
-		let e = this.status === "flying", t = e ? Ct(this.heading) : "s", n = (e) => D`<div class=${e} style=${L({ backgroundImage: J(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
+		let e = this.status === "flying", t = e ? wt(this.heading) : "s", n = (e) => D`<div class=${e} style=${L({ backgroundImage: J(`sleigh/sleigh-${t}-${e}.svg`) })}></div>`;
 		return D`<div id="outer">
       <div class="sleigh ${e ? "flying" : ""}" style=${L({ "--effects": J("sleigh/effects.svg") })}>
         ${n("back")} ${n("santa")} ${n("front")}
@@ -1116,12 +1120,12 @@ var wt = o`
     </div>`;
 	}
 };
-customElements.get("santa-sleigh") || customElements.define("santa-sleigh", Tt);
+customElements.get("santa-sleigh") || customElements.define("santa-sleigh", Et);
 // src/entities.ts
-var Et = "santa_tracker";
-function Dt(e) {
+var Dt = "santa_tracker";
+function Ot(e) {
 	let t = {};
-	for (let n of Object.values(e.entities)) n?.platform === Et && n.translation_key && (t[n.translation_key] = n.entity_id);
+	for (let n of Object.values(e.entities)) n?.platform === Dt && n.translation_key && (t[n.translation_key] = n.entity_id);
 	let { status: n, location: r } = t;
 	return n && r ? {
 		...t,
@@ -1130,7 +1134,7 @@ function Dt(e) {
 	} : null;
 }
 // src/styles/card-styles.ts
-var Ot = o`
+var kt = o`
   :host {
     display: block;
     height: 100%;
@@ -1169,16 +1173,16 @@ var Ot = o`
   }
 `;
 // src/core/clock.ts
-function kt(e, t) {
+function At(e, t) {
 	return Math.round(e.virtual_anchor_ms + (t + e.offset_ms - e.real_anchor_ms) * e.speed);
 }
 // src/core/leg.ts
-var At = (e) => Math.min(1, Math.max(0, e)), jt = (e, t, n) => t === e ? 1 : (n - e) / (t - e), Mt = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
-function Nt(e, t, n) {
+var jt = (e) => Math.min(1, Math.max(0, e)), Mt = (e, t, n) => t === e ? 1 : (n - e) / (t - e), Nt = (e, t, n) => e + (t - e) * n, Y = (e) => [e.lat, e.lng];
+function Pt(e, t, n) {
 	if (t === null) {
 		let t = e ?? {
-			lat: G[0],
-			lng: G[1],
+			lat: z[0],
+			lng: z[1],
 			presents_delivered: 0
 		};
 		return {
@@ -1191,14 +1195,14 @@ function Nt(e, t, n) {
 	}
 	if (e === null) return {
 		status: "pre_flight",
-		lat: G[0],
-		lng: G[1],
+		lat: z[0],
+		lng: z[1],
 		heading: 0,
 		presents: 0
 	};
-	let r = nt(Y(e), Y(t)), i = (n) => Math.round(Mt(e.presents_delivered, t.presents_delivered, n));
+	let r = st(Y(e), Y(t)), i = (n) => Math.round(Nt(e.presents_delivered, t.presents_delivered, n));
 	if (n >= t.arrival) {
-		let e = lt + At(jt(t.arrival, t.departure, n)) * ut;
+		let e = B + jt(Mt(t.arrival, t.departure, n)) * Be;
 		return {
 			status: "at_stop",
 			lat: t.lat,
@@ -1207,81 +1211,81 @@ function Nt(e, t, n) {
 			presents: i(e)
 		};
 	}
-	let a = At(jt(e.departure, t.arrival, n)), [o, s] = rt(Y(e), Y(t), a);
+	let a = jt(Mt(e.departure, t.arrival, n)), [o, s] = ct(Y(e), Y(t), a);
 	return {
 		status: "flying",
 		lat: o,
 		lng: s,
 		heading: r,
-		presents: i(a * lt)
+		presents: i(a * B)
 	};
 }
 // src/core/format.ts
-var X = 6e4, Z = 60 * X, Pt = 24 * Z, Ft = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
-function It(e) {
+var X = 6e4, Z = 60 * X, Ft = 24 * Z, It = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+function Lt(e) {
 	if (e >= Z) {
 		let t = Math.round(e / (Z / 2)), n = Math.floor(t / 2);
-		return `about ${t % 2 ? `${n}½ hours` : Ft(n, "hour")}`;
+		return `about ${t % 2 ? `${n}½ hours` : It(n, "hour")}`;
 	}
-	return e < X ? "less than a minute" : `about ${Ft(Math.round(e / X), "minute")}`;
+	return e < X ? "less than a minute" : `about ${It(Math.round(e / X), "minute")}`;
 }
 var Q = (e) => String(e).padStart(2, "0");
-function Lt(e) {
+function Rt(e) {
 	let t = Math.max(0, Math.floor(e / 1e3)), [n, r, i, a] = [
 		Math.floor(t / 86400),
 		Math.floor(t / 3600) % 24,
 		Math.floor(t / 60) % 60,
 		t % 60
 	];
-	return e >= Pt ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
+	return e >= Ft ? `${n}d ${r}h ${i}m` : e >= Z ? `${Math.floor(t / 3600)}:${Q(i)}:${Q(a)}` : `${i}:${Q(a)}`;
 }
 function $(e, t) {
 	return new Intl.NumberFormat(t, { maximumFractionDigits: 0 }).format(e);
 }
-function Rt(e, t) {
+function zt(e, t) {
 	return `${$(e, t)} km`;
 }
 // src/view-model.ts
-var zt = [
+var Bt = [
 	"pre_flight",
 	"flying",
 	"at_stop",
 	"landed"
-], Bt = 6e5, Vt = {
+], Vt = 6e5, Ht = {
 	offset_ms: 0,
 	real_anchor_ms: 0,
 	virtual_anchor_ms: 0,
 	speed: 1
-}, Ht = (e) => typeof e == "object" && !!e, Ut = (e) => Ht(e) ? e : null;
-function Wt(e, t) {
+}, Ut = (e) => typeof e == "object" && !!e, Wt = (e) => Ut(e) ? e : null;
+function Gt(e, t) {
 	let n = t ? Date.parse(e.states[t]?.state ?? "") : NaN;
 	return Number.isNaN(n) ? null : n;
 }
-function Gt(e) {
+function Kt(e) {
 	let t = e.states["zone.home"]?.attributes, [n, r] = [t?.latitude, t?.longitude];
 	return typeof n == "number" && typeof r == "number" ? [n, r] : null;
 }
-function Kt(e, t) {
-	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = zt.includes(n) && Ht(r?.clock);
+function qt(e, t) {
+	let n = t ? e.states[t.status]?.state : void 0, r = t ? e.states[t.location]?.attributes : void 0, i = Bt.includes(n) && Ut(r?.clock);
 	return {
 		status: i ? n : "unavailable",
-		from: Ut(r?.from_stop),
-		to: Ut(r?.to_stop),
+		from: Wt(r?.from_stop),
+		to: Wt(r?.to_stop),
 		recent: Array.isArray(r?.recent_stops) ? r.recent_stops : [],
-		clock: i ? r?.clock : Vt,
-		home: Gt(e),
-		homeArrivalMs: Wt(e, t?.arrival_at_home),
-		takeoffMs: Wt(e, t?.takeoff),
+		clock: i ? r?.clock : Ht,
+		home: Kt(e),
+		homeArrivalMs: Gt(e, t?.arrival_at_home),
+		takeoffMs: Gt(e, t?.takeoff),
 		locale: e.locale?.language
 	};
 }
-function qt(e, t, n, r) {
-	let { to: i, home: a, locale: o } = e, s = a ? Rt(it(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
+function Jt(e, t, n, r) {
+	let { to: i, home: a, locale: o } = e, s = a ? zt(lt(a, [t.lat, t.lng]), o) : null, c = (t) => (t - n) / e.clock.speed;
 	switch (e.status) {
 		case "unavailable": return { kind: "unavailable" };
 		case "pre_flight": return {
 			kind: "pre_flight",
-			takeoffIn: e.takeoffMs === null ? null : Lt(e.takeoffMs - r),
+			takeoffIn: e.takeoffMs === null ? null : Rt(e.takeoffMs - r),
 			distance: s
 		};
 		case "landed": return {
@@ -1293,43 +1297,40 @@ function qt(e, t, n, r) {
 	return {
 		kind: "live",
 		atStop: l,
-		arrival: u > Bt ? `Santa will arrive in ${It(u)}` : null,
+		arrival: u > Vt ? `Santa will arrive in ${Lt(u)}` : null,
 		gifts: $(t.presents, o),
 		stop: i ? `${i.city}, ${i.region}` : "",
-		countdown: i ? Lt(c(l ? i.departure : i.arrival)) : "",
+		countdown: i ? Rt(c(l ? i.departure : i.arrival)) : "",
 		location: l && i ? `${i.city}, ${i.region}` : "In flight",
 		distance: s
 	};
 }
-function Jt(e, t) {
-	let n = kt(e.clock, t), r = Nt(e.from, e.to, n), i = e.status === "flying" || e.status === "at_stop";
+function Yt(e, t) {
+	let n = At(e.clock, t), r = Pt(e.from, e.to, n), i = e.status === "flying" || e.status === "at_stop";
 	return {
 		status: e.status,
 		camera: i ? "follow" : "world",
 		leg: r,
 		trail: i ? [[r.lat, r.lng], ...e.recent.map((e) => [e.lat, e.lng])] : [],
-		panel: qt(e, r, n, t)
+		panel: Jt(e, r, n, t)
 	};
 }
 // src/santa-tracker-card.ts
-var Yt = 1200, Xt = 1e3, Zt = 22, Qt = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, $t = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, en = class extends I {
+var Xt = 1200, Zt = 1e3, Qt = 22, $t = {
+	halfW: 48,
+	halfH: 42
+}, en = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2, tn = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1, nn = class extends I {
 	constructor(...e) {
 		super(...e), this.ids = null, this.size = {
 			w: 0,
 			h: 0
-		}, this.resize = new ResizeObserver(([e]) => {
-			let { width: t, height: n } = e.contentRect;
-			this.size = {
-				w: Math.round(t),
-				h: Math.round(n)
-			}, this.requestUpdate();
-		}), this.onVisibility = () => this.requestUpdate();
+		}, this.resize = new ResizeObserver(() => this.measure()), this.onVisibility = () => this.requestUpdate();
 	}
 	static {
-		this.styles = Ot;
+		this.styles = kt;
 	}
 	set hass(e) {
-		this.ids = Dt(e), this.snap = Kt(e, this.ids), this.requestUpdate();
+		this.ids = Ot(e), this.snap = qt(e, this.ids), this.requestUpdate();
 	}
 	setConfig() {}
 	getCardSize() {
@@ -1358,34 +1359,48 @@ var Yt = 1200, Xt = 1e3, Zt = 22, Qt = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e 
 	scheduleTick() {
 		if (this.cancelTick(), document.hidden || !this.isConnected || !this.view) return;
 		let e = () => this.requestUpdate();
-		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, Xt);
+		this.mode === "follow" || this.tween ? this.frame = requestAnimationFrame(e) : this.timer = window.setTimeout(e, Zt);
 	}
 	willUpdate() {
 		if (!this.snap || !this.ids) {
 			this.view = void 0;
 			return;
 		}
-		let e = Date.now(), t = Jt(this.snap, e);
+		let e = Date.now(), t = Yt(this.snap, e);
 		this.view = t;
 		let { w: n, h: r } = this.size;
 		if (!n || !r) {
 			this.camera = void 0;
 			return;
 		}
-		let i = t.camera === "follow" ? We(n, r, t.leg.lat, t.leg.lng) : Ue(n, r, this.snap.home?.[1] ?? 0);
-		this.mode && this.mode !== t.camera && this.camera && !$t() && (this.tween = {
+		let i = t.camera === "follow" ? qe(n, r, t.leg.lat, t.leg.lng, Ke(n, r, this.panelBox, $t)) : Ge(n, r, this.snap.home?.[1] ?? 0);
+		this.mode && this.mode !== t.camera && this.camera && !tn() && (this.tween = {
 			from: this.camera,
 			start: e
 		}), this.mode = t.camera;
-		let a = this.tween ? (e - this.tween.start) / Yt : 1;
-		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ke(this.tween.from, i, Qt(a)) : i;
+		let a = this.tween ? (e - this.tween.start) / Xt : 1;
+		a >= 1 && (this.tween = void 0), this.camera = this.tween ? Ye(this.tween.from, i, en(a)) : i;
 	}
 	firstUpdated() {
 		let e = this.renderRoot.querySelector(".root");
 		e && this.resize.observe(e);
 	}
 	updated() {
-		this.scheduleTick();
+		let e = this.renderRoot.querySelector("santa-panel") ?? void 0;
+		e !== this.observedPanel && (this.observedPanel && this.resize.unobserve(this.observedPanel), e && this.resize.observe(e), this.observedPanel = e), this.scheduleTick();
+	}
+	measure() {
+		let e = this.renderRoot.querySelector(".root");
+		if (!e) return;
+		this.size = {
+			w: e.clientWidth,
+			h: e.clientHeight
+		};
+		let t = this.observedPanel;
+		this.panelBox = t && t.offsetWidth ? {
+			right: t.offsetLeft + t.offsetWidth,
+			top: t.offsetTop
+		} : void 0, this.requestUpdate();
 	}
 	openMoreInfo() {
 		this.ids && this.dispatchEvent(new CustomEvent("hass-more-info", {
@@ -1401,11 +1416,11 @@ var Yt = 1200, Xt = 1e3, Zt = 22, Qt = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e 
 	}
 	renderContent() {
 		let { view: e, camera: t, snap: n } = this;
-		if (!this.ids || !n) return D`<div class="hint">Add the Santa Tracker integration to start tracking Santa.</div>`;
+		if (!this.ids || !n) return D`<div class="hint">Santa Tracker integration is not set up. Add it under Settings > Devices &amp; services.</div>`;
 		if (!e || !t || !this.size.w) return D``;
-		let { w: r, h: i } = this.size, a = e.camera === "follow", o = a ? V(B(e.leg.lat, e.leg.lng), t, r, i) : ht(t, r, i), s = a ? o : {
+		let { w: r, h: i } = this.size, a = e.camera === "follow", o = a ? U(H(e.leg.lat, e.leg.lng), t, r, i) : Xe(t, r, i, !0), s = a ? o : {
 			x: o.x,
-			y: o.y - Zt
+			y: o.y - Qt
 		};
 		return D`
       <santa-map
@@ -1427,10 +1442,10 @@ var Yt = 1200, Xt = 1e3, Zt = 22, Qt = (e) => e < .5 ? 4 * e ** 3 : 1 - (-2 * e 
     `;
 	}
 };
-customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", en), window.customCards ??= [], window.customCards.push({
+customElements.get("santa-tracker-card") || (customElements.define("santa-tracker-card", nn), window.customCards ??= [], window.customCards.push({
 	type: "santa-tracker-card",
 	name: "Santa Tracker",
 	description: "Follow Santa's sleigh around the world on Christmas Eve.",
 	preview: !0
 }));
-export { en as SantaTrackerCard };
+export { nn as SantaTrackerCard };

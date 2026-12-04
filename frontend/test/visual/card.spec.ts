@@ -1,0 +1,57 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import type { Hass } from "../../src/entities";
+import { emptyHass, mockHass, NOW, type Mode } from "./mock-hass";
+
+const WWW = new URL("../../../custom_components/santa_tracker/www/", import.meta.url);
+const HARNESS = new URL("./harness.html", import.meta.url);
+const TYPES: Record<string, string> = {
+  js: "text/javascript",
+  svg: "image/svg+xml",
+  json: "application/json",
+  png: "image/png",
+  gif: "image/gif",
+  html: "text/html",
+};
+const MODES: Mode[] = ["pre_flight", "flying", "at_stop", "landed"];
+const SIZES = [480, 1000];
+
+test.beforeEach(async ({ page }) => {
+  await page.route("http://harness.test/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const file = path.startsWith("/santa_tracker/") ? new URL(path.slice("/santa_tracker/".length), WWW) : HARNESS;
+    try {
+      const body = await readFile(file);
+      await route.fulfill({ body, contentType: TYPES[file.pathname.split(".").pop() ?? "html"] });
+    } catch {
+      await route.fulfill({ status: 404 });
+    }
+  });
+});
+
+async function mount(page: Page, hass: Hass, width: number): Promise<void> {
+  await page.clock.install({ time: NOW });
+  await page.clock.pauseAt(NOW);
+  await page.setViewportSize({ width: width + 40, height: Math.round(width * 0.5625) + 40 });
+  await page.goto("/");
+  await page.waitForFunction(() => (window as unknown as { harnessReady?: boolean }).harnessReady);
+  await page.evaluate(
+    ([h, w]) => (window as unknown as { mountCard: (h: unknown, w: number) => void }).mountCard(h, w),
+    [hass, width] as const,
+  );
+  await page.waitForLoadState("networkidle");
+}
+
+for (const mode of MODES) {
+  for (const width of SIZES) {
+    test(`${mode} at ${width}px`, async ({ page }) => {
+      await mount(page, mockHass(mode), width);
+      await expect(page.locator("santa-tracker-card")).toHaveScreenshot(`${mode}-${width}.png`);
+    });
+  }
+}
+
+test("renders setup hint without entities", async ({ page }) => {
+  await mount(page, emptyHass(), 480);
+  await expect(page.getByText("Santa Tracker integration is not set up")).toBeVisible();
+});

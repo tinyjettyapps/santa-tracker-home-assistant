@@ -9,7 +9,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "visual": "playwright test"
+    "visual": "pnpm build && playwright test"
   },
   "dependencies": {
     "lit": "^3.3.3"
