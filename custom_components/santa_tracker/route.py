@@ -2,9 +2,8 @@
 
 from bisect import bisect_right
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from typing import Any, Literal
-from zoneinfo import ZoneInfo
 
 from .const import NORTH_POLE, PRESENTS_IN_CITY, PRESENTS_TRANSIT
 from .geo import LatLng, compute_heading, distance_km, interpolate
@@ -68,7 +67,7 @@ def _fallback_takeoff(year: int) -> int:
     return int(datetime(year, 12, 24, 10, tzinfo=UTC).timestamp() * 1000)
 
 
-def effective_takeoff(api_takeoff_ms: int | None, now_ms: int, tz: ZoneInfo) -> int:
+def effective_takeoff(api_takeoff_ms: int | None, now_ms: int, tz: tzinfo) -> int:
     """Use the API takeoff until its season ends (31 Dec local), else next 24 Dec 10:00 UTC."""
     now = datetime.fromtimestamp(now_ms / 1000, tz)
     if api_takeoff_ms is None:
