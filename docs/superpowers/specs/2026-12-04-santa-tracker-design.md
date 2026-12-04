@@ -34,7 +34,7 @@ Project code license: Apache-2.0.
 
 - `GET https://santa-api.appspot.com/info?client=web&language=en&fingerprint=&routeOffset=0&streamOffset=0` returns `status`, `now`, `takeoff` (ms), `duration` (ms), `route` (array of URLs). CORS `*`.
 - Route JSON (~727 KB): `{destinations: [...]}`, 420 entries. Each: `id`, `arrival`, `departure`, `population`, `presentsDelivered` (cumulative), `city`, `region`, `location {lat,lng}`, `details`. First entry `takeoff`, last `landing` (Santa's Village, 84.6, 168).
-- Route timestamps are 2019-based (`takeoff.departure` = 2019-12-24T10:00Z). Shift every timestamp by `api.takeoff - route[0].departure`. Fallback when `takeoff` is missing: 24 Dec 10:00 UTC of the season year (same as the site).
+- Route timestamps are 2019-based (`takeoff.departure` = 2019-12-24T10:00Z). Mirror the site's `maputils.js` `fetchRoute()` skew: linearly map `[route[0].departure, route[-1].arrival]` onto `[takeoff, takeoff + duration]`; values equal to 0 stay 0. Fallback when `takeoff`/`duration` are missing: 24 Dec 10:00 UTC of the season year, 25 h (same as the site).
 
 ## Repository layout
 
@@ -79,10 +79,13 @@ Every source file stays under 300 lines; split by responsibility.
 
 ### Route logic (`route.py`, pure)
 
-- `shift_route(destinations, takeoff_ms) -> list[Stop]`
-- `state_at(stops, t) -> SantaState`: status, previous stop, next stop, current stop (if `arrival <= t < departure`), interpolated lat/lng, heading (initial bearing prev -> next), presents delivered.
-- Presents interpolation mirrors the site's `static/src/scene/route.js` `getState`; verify against that file during implementation.
-- Interpolation along great circle between stops; handle antimeridian crossing.
+- `skew_route(destinations, takeoff_ms, duration_ms) -> list[Stop]`
+- `state_at(stops, t) -> SantaState`, mirroring `maputils.js` `DataManager._buildDetails()`. Let `to_stop` = first stop with `departure > t` (next-or-current), `from_stop` = the one before it.
+  - Before first departure: `pre_flight`, location = North Pole (84.6, 168), presents 0.
+  - `t >= to_stop.arrival`: `at_stop`; presents ratio = `0.3 + 0.7 * inverseLerp(arrival, departure, t)`.
+  - Otherwise `flying`; `f = inverseLerp(from.departure, to.arrival, t)`; location = great-circle interpolate(from, to, f); presents ratio = `0.3 * f`.
+  - presents = `round(lerp(from.presentsDelivered, to.presentsDelivered, ratio))`; heading = `computeHeading(from, to)` (port of the site's `spherical.js`).
+  - After landing arrival: `landed`.
 - `nearest_stop(stops, home_lat, home_lng)`: haversine minimum.
 - `season_status(t, stops)`: `pre_flight` before takeoff; `flying`/`at_stop` during; `landed` from landing until 31 Dec 23:59 local; `pre_flight` from 1 Jan.
 
@@ -99,7 +102,7 @@ Every source file stays under 300 lines; split by responsibility.
 | Entity | State | Attributes |
 |---|---|---|
 | `sensor.santa_status` | enum `pre_flight`, `flying`, `at_stop`, `landed` | `preview` |
-| `sensor.santa_location` | `"City, Region"` at a stop, `"In flight"` between | `latitude`, `longitude`, `heading`, `previous_stop`, `next_stop` (each: city, region, lat, lng, arrival, departure, presents_delivered), `clock`, `preview` |
+| `sensor.santa_location` | `"City, Region"` at a stop, `"In flight"` between | `latitude`, `longitude`, `heading`, `from_stop`, `to_stop` (each: city, region, lat, lng, arrival, departure, presents_delivered), `clock`, `preview` |
 | `sensor.santa_next_stop` | `"City, Region"` | |
 | `sensor.santa_next_stop_arrival` | timestamp | |
 | `sensor.santa_presents_delivered` | integer, updates per stop | |
@@ -147,7 +150,7 @@ Follow view: visited stops get `marker.png` pins; next stop labelled with its ci
 
 - Stack `back`, `santa`, `front` layers (shared 125.9x103 viewBox).
 - Direction from heading using the site's `dirForHeading` mapping.
-- Position interpolated per animation frame from `previous_stop`/`next_stop` and the clock attribute.
+- Position, heading and presents recomputed per animation frame from `from_stop`/`to_stop` and the clock attribute, using a TypeScript port of the same `state_at` leg math.
 
 ### Green panel
 
