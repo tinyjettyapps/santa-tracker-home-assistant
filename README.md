@@ -2,6 +2,10 @@
 
 Track Santa's Christmas Eve flight from Home Assistant. The integration polls Google's public Santa Tracker route, exposes sensors you can automate on, and serves one dashboard card. Before takeoff the card shows an animated Santa's Village with a countdown; once Santa leaves, it follows the sleigh over a world map with the green stats panel.
 
+| Before takeoff | During the flight |
+|---|---|
+| <img src="docs/images/village.gif" alt="Santa's Village with the takeoff countdown"> | <img src="docs/images/flight.gif" alt="Santa's sleigh over New Zealand with gifts delivered and the next stop"> |
+
 ## Install
 
 1. In HACS, open the menu > **Custom repositories**, add `https://github.com/tinyjettyapps/santa-tracker-home-assistant` with type **Integration**, then download **Santa Tracker**.
