@@ -26,6 +26,15 @@ This project bundles third-party material:
    Modifications: converted to Lit styles on a fixed 2040x1050 stage scaled to the card; weather,
    audio, header, retro link and the mobile layout variant removed.
 
+   Brand icon
+   Files: custom_components/santa_tracker/brand/icon.png, custom_components/santa_tracker/brand/icon@2x.png
+   Source: https://github.com/google/santa-tracker-web
+           commit 2abbe519a55bd4d4a451e9281950d8642e1f6567, prod/images/icon-512.png
+   Copyright Google LLC. Licensed under Creative Commons Attribution 4.0 International
+   (https://creativecommons.org/licenses/by/4.0/).
+   Modifications: Santa's face vectorised, background removed, rotated and cropped to peek in
+   from the bottom right, and placed on a new blue rounded tile.
+
 2. Natural Earth
    Files: frontend/assets/world.svg, frontend/assets/labels.json (derived)
    Source: https://github.com/nvkelso/natural-earth-vector

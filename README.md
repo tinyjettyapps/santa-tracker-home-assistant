@@ -112,6 +112,7 @@ The built card in `custom_components/santa_tracker/www/` is committed so HACS ca
 ## Credits
 
 - Sleigh, chimney, North Pole cloud, marker and Santa's Village artwork are from [Google Santa Tracker](https://github.com/google/santa-tracker-web), Copyright Google LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), redistributed unmodified.
+- The integration icon is adapted from the Google Santa Tracker app icon, Copyright Google LLC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the face is traced, rotated, cropped and placed on a new background.
 - Panel styling, sleigh animation timing, heading-to-direction mapping, presents interpolation and the village scene's layout and elf animations are reimplemented from santa-tracker-web source code, Copyright Google LLC, Apache License 2.0.
 - Map data from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Route data is fetched at runtime from Google's public Santa Tracker API. None is bundled.
