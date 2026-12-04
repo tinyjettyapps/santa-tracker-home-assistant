@@ -21,6 +21,7 @@ A HACS-distributed Home Assistant integration that tracks Santa on Christmas Eve
 |---|---|---|
 | Sleigh SVGs `sleigh-{n,ne,e,se,s,sw,w,nw}-{back,santa,front}.svg`, `effects.svg` | `google/santa-tracker-web` `static/img/sleigh/` (main) | CC BY 4.0 |
 | `northpole.png`, `marker.png` | `static/img/tracker/` (main) | CC BY 4.0 |
+| `chimney0.gif`, `chimney1.gif` (delivering at a stop) | `static/img/sleigh/` (main) | CC BY 4.0 |
 | Map colours | `static/src/deps/mapstyles.json` | Apache-2.0 |
 | Panel styles | `static/scenes/modvil/elements/modvil-tracker-stats.scss` | Apache-2.0 |
 | Route year-shift and heading logic (reference) | `maputils.js` `fetchRoute()`, `santa-santa.js` `dirForHeading()` | Apache-2.0 |
@@ -85,7 +86,7 @@ Every source file stays under 300 lines; split by responsibility.
   - `t >= to_stop.arrival`: `at_stop`; presents ratio = `0.3 + 0.7 * inverseLerp(arrival, departure, t)`.
   - Otherwise `flying`; `f = inverseLerp(from.departure, to.arrival, t)`; location = great-circle interpolate(from, to, f); presents ratio = `0.3 * f`.
   - presents = `round(lerp(from.presentsDelivered, to.presentsDelivered, ratio))`; heading = `computeHeading(from, to)` (port of the site's `spherical.js`).
-  - After landing arrival: `landed`.
+  - `t >= stops[-1].arrival`: `landed` (the landing stop's `departure` is a year later, so it cannot be used).
 - `nearest_stop(stops, home_lat, home_lng)`: haversine minimum.
 - `season_status(t, stops)`: `pre_flight` before takeoff; `flying`/`at_stop` during; `landed` from landing until 31 Dec 23:59 local; `pre_flight` from 1 Jan.
 
@@ -110,7 +111,7 @@ Every source file stays under 300 lines; split by responsibility.
 | `sensor.santa_arrival_at_home` | timestamp of arrival at nearest stop | `stop` |
 | `sensor.santa_takeoff` | timestamp | |
 
-State changes occur only at stop transitions (~840 per flight). Home-dependent entities are `unknown` without `zone.home`.
+State changes occur only at stop transitions (~840 per flight). `from_stop`, `to_stop`, `recent_stops`, `clock` are `_unrecorded_attributes`. Home-dependent entities are `unknown` without `zone.home`.
 
 ### Frontend registration
 
@@ -132,23 +133,28 @@ State changes occur only at stop transitions (~840 per flight). Home-dependent e
 - `scripts/build_map.py` renders Natural Earth 50m countries to Web Mercator SVG, simplified so the gzipped bundle contribution is <= 150 KB. Spike showed unsimplified 50m = 1.6 MB SVG.
 - Colours: background/water `#8ddfdc` (`#68d5d0` + lightness 25), land `#ede7dc` (`#ebe4d8` + lightness 10), borders `#cecdc9`, country labels `#666666`, ocean labels `#6da09d` with letter-spacing.
 - Country labels from Natural Earth `LABEL_X/LABEL_Y/MIN_LABEL`, greedy collision culling; ocean labels hand-placed.
-- Three horizontal copies of the world for antimeridian wrap; pan/zoom via transform on the map group, animated, disabled under `prefers-reduced-motion`.
+- Three horizontal copies of the world for antimeridian wrap; pan/zoom via transform on the map group. Follow mode sets the transform every frame with no CSS transition; a 1.2 s transition applies only on world <-> follow switches, disabled under `prefers-reduced-motion`.
+- Simplification must be topology-preserving (mapshaper) so shared borders leave no slivers.
 - Home pin at `zone.home`.
 
 ### Modes
 
 | Status | View | Sleigh | Panel |
 |---|---|---|---|
-| `pre_flight` | World view centred on home longitude | Tethered (green line) to North Pole cloud clamped to top edge | Takeoff countdown, distance from home |
-| `flying` | Follow view (~65 deg longitude span), centred on Santa | 8-direction sprite from heading, gentle bob | Full panel |
-| `at_stop` | Follow view | Hovering, `effects.svg` present-drop sparkles | Full panel |
-| `landed` | World view | At North Pole cloud | Total gifts delivered, "See you next year" |
+| `pre_flight` | World view centred on home longitude | Parked on the North Pole cloud (clamped to top edge), facing `s`, no trail | Takeoff countdown, distance from home |
+| `flying` | Follow view (~65 deg longitude span), centred on Santa | 8-direction sprite from heading, site bounce keyframes, `effects.svg` confetti beneath | Full panel |
+| `at_stop` | Follow view | Sleigh hidden; `chimney{0,1}.gif` (mode = `floor(abs(heading)) % 2`) | Full panel |
+| `landed` | World view | Parked on the North Pole cloud, no trail | Total gifts delivered, "See you next year" |
 
-Follow view: visited stops get `marker.png` pins; next stop labelled with its city name.
+Follow view (mirrors site `StopManager`):
+- Flight trail `#22a528`, 2px, geodesic: live segment `from_stop` -> Santa, plus up to 20 segments through `recent_stops` with opacity `1 - i/20`. No trail at North Pole (pre_flight, landed).
+- `marker.png` pins at `recent_stops` (site pins every visited stop; limited to 20 to keep attributes small).
+- North Pole cloud (`northpole.png`) is the takeoff marker and is always drawn.
+- Next stop labelled with its city name.
 
 ### Sleigh
 
-- Stack `back`, `santa`, `front` layers (shared 125.9x103 viewBox).
+- Stack `back`, `santa`, `front` layers (shared 125.9x103 viewBox), `background-size: 85%`, drop-shadow `2px 4px 1px rgba(0,0,0,.25)`, keyframes `tracker-sleigh-bounce` / `tracker-santa-bounce` (6s) ported from `santa-santa.scss`; `effects.svg` positioned under the santa layer (top 66%, height 52%).
 - Direction from heading using the site's `dirForHeading` mapping.
 - Position, heading and presents recomputed per animation frame from `from_stop`/`to_stop` and the clock attribute, using a TypeScript port of the same `state_at` leg math.
 

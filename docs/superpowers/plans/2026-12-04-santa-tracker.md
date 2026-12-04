@@ -42,7 +42,7 @@
 - [ ] **Step 1:** `pyproject.toml` with `requires-python = ">=3.14"`, dependency-group `dev`: `pytest-homeassistant-custom-component==0.13.375`, `ruff`, `mypy`; `[tool.pytest.ini_options] asyncio_mode = "auto"`, `testpaths = ["tests"]`. Run `uv sync --python 3.14`.
 - [ ] **Step 2:** Verify APIs exist: `uv run python -c "from homeassistant.components.http import StaticPathConfig; from homeassistant.components.frontend import add_extra_js_url"` -> no output.
 - [ ] **Step 3:** `manifest.json`: `domain`, `name: "Santa Tracker"`, `config_flow: true`, `dependencies: ["frontend", "http"]`, `iot_class: "cloud_polling"`, `integration_type: "service"`, `single_config_entry: true`, `version: "0.1.0"`, `requirements: []`, `codeowners: ["@ShaunLWM"]`, documentation/issue_tracker URLs `https://github.com/ShaunLWM/ha-santa-tracker`. `hacs.json`: `{"name": "Santa Tracker", "homeassistant": "2024.11.0", "render_readme": true}`. `tests/conftest.py`: autouse fixture `auto_enable_custom_integrations`.
-- [ ] **Step 4:** `uv run pytest` -> "no tests ran", exit 5 accepted. Commit `chore: scaffold santa_tracker integration`.
+- [ ] **Step 4:** Smoke test `tests/test_setup.py::test_frontend_and_http_set_up`: `await async_setup_component(hass, "frontend", {})` and `"http"` succeed; record the actual `hass.data` key holding extra module URLs for Task 5. `uv run pytest` PASS. Commit `chore: scaffold santa_tracker integration`.
 
 ### Task 2: Pure route math (`geo.py`, `route.py`)
 
@@ -71,13 +71,13 @@
   - `test_state_before_takeoff`: status `pre_flight`, `(lat,lng) == (84.6,168)`, presents 0.
   - `test_state_mid_flight`: at midpoint of leg 1->2, status `flying`, presents `== round(p1 + (p2-p1)*0.15)`.
   - `test_state_at_stop`: at `arrival` of stop 2, status `at_stop`, presents `== round(p1 + (p2-p1)*0.3)`.
-  - `test_state_after_landing`: status `landed`.
+  - `test_state_after_landing`: at real landing entry `arrival + 1`, status `landed`.
   - `test_next_stop_index_each_status`.
   - `test_nearest_stop_excludes_endpoints`.
   - `test_effective_takeoff_rolls_to_next_year`: api takeoff 2026-12-24T09:59:30Z, now 2027-01-02 Asia/Singapore -> `datetime(2027,12,24,10,tzinfo=UTC)` in ms.
   - `test_effective_takeoff_keeps_api_value_in_season`.
 - [ ] **Step 3:** Run `uv run pytest tests/test_geo.py tests/test_route.py` -> FAIL (import errors).
-- [ ] **Step 4:** Implement. `state_at`: `to_index` = first index with `departure > t` (bisect over departures); none -> `landed`; `to_index == 0` -> `pre_flight`.
+- [ ] **Step 4:** Implement. `state_at`: `t >= stops[-1].arrival` -> `landed`; else `to_index` = first index with `departure > t` (bisect over departures); `to_index == 0` -> `pre_flight`.
 - [ ] **Step 5:** Tests PASS. Commit `feat: add santa route math`.
 
 ### Task 3: Clock and API client
@@ -119,12 +119,12 @@
 **Interfaces:**
 - Consumes: `SantaCoordinator`, `SantaData`.
 - Produces entity `translation_key`s (card discovery relies on these + `platform == "santa_tracker"`): `status`, `location`, `next_stop`, `next_stop_arrival`, `presents_delivered`, `distance_from_home`, `arrival_at_home`, `takeoff`. Unique id `f"{entry_id}_{key}"`. One `DeviceInfo(identifiers={(DOMAIN, entry_id)}, name="Santa", entry_type=SERVICE)`.
-- `location` attributes: `latitude, longitude, heading, from_stop, to_stop` (each `{city, region, lat, lng, arrival, departure, presents_delivered}`, times as ms ints), `recent_stops` (last 20 visited, each `{city, lat, lng}`, mirrors site `trailLength = 20`), `clock` (`ClockParams.as_attr()`), `preview`. State: `"{city}, {region}"` when `at_stop`; `"In flight"` when `flying`; `"Santa's Village, North Pole"` otherwise.
+- `location` attributes: `latitude, longitude, heading, from_stop, to_stop` (each `{city, region, lat, lng, arrival, departure, presents_delivered}`, times as ms ints), `recent_stops` (last 20 visited, newest first, each `{city, lat, lng}`, mirrors site `trailLength = 20`), `clock` (`ClockParams.as_attr()`), `preview`. `from_stop`, `to_stop`, `recent_stops`, `clock` in `_unrecorded_attributes`. State: `"{city}, {region}"` when `at_stop`; `"In flight"` when `flying`; `"Santa's Village, North Pole"` otherwise.
 - `status`: `SensorDeviceClass.ENUM`, options the four statuses.
 - `__init__.async_setup`: register `StaticPathConfig(CARD_URL, <www/santa-tracker-card.js>, True)` and `add_extra_js_url(hass, f"{CARD_URL}?v={version}")` once.
 - Options flow: select `preview`; on change to non-off store `preview_started_ms = now`; options update listener reloads entry.
 
-- [ ] **Step 1:** Failing tests: `test_user_flow_creates_entry`, `test_single_instance_aborts`, `test_options_sets_preview_started`, `test_sensors_pre_flight` (states for all 8 entities at 2026-12-04), `test_sensors_at_stop`, `test_no_home_zone` (remove `zone.home` lat -> distance/arrival `unknown`), `test_card_url_registered` (`hass.data["frontend_extra_module_url"]` contains `CARD_URL`).
+- [ ] **Step 1:** Failing tests: `test_user_flow_creates_entry`, `test_single_instance_aborts`, `test_options_sets_preview_started`, `test_sensors_pre_flight` (states for all 8 entities at 2026-12-04), `test_sensors_at_stop`, `test_no_home_zone` (remove `zone.home` lat -> distance/arrival `unknown`), `test_card_url_registered` (key recorded in Task 1 contains `CARD_URL`).
 - [ ] **Step 2-4:** FAIL -> implement -> PASS. Run `uv run ruff check . && uv run mypy custom_components`. Commit `feat: add santa sensors, config flow and card serving`.
 
 ### Task 6: Assets and map build
@@ -136,8 +136,8 @@
 - Produces `world.svg`: `viewBox="0 0 1024 1024"`, Web Mercator world (x = (lng+180)/360*1024, y from lat 85..-85), one `<path>` land fill/stroke from Global Constraints, no labels, no background.
 - Produces `labels.json`: `[{"name": str, "lat": float, "lng": float, "min": float, "kind": "country" | "ocean"}]`; countries from `LABEL_X/LABEL_Y/MIN_LABEL/NAME`; oceans: Arctic (79, 40), Arctic (79, -150), Pacific (28, -165), Pacific (-20, -120), Atlantic (28, -40), Atlantic (-20, -15), Indian (-20, 80), each `min: 0`.
 
-- [ ] **Step 1:** `fetch_assets.sh` downloads pinned sleigh SVGs (8 dirs x back/santa/front), `effects.svg`, `northpole.png`, `marker.png`, and Natural Earth 50m countries to a temp dir. Run it.
-- [ ] **Step 2:** `build_map.py <geojson> <out_dir>`: project, simplify with Douglas-Peucker in projected units (tolerance chosen so `gzip -c world.svg | wc -c` <= 150000), drop rings with projected area < 0.02 units², 1-decimal coordinates. Run it; record gzipped size.
+- [ ] **Step 1:** `fetch_assets.sh` downloads pinned sleigh SVGs (8 dirs x back/santa/front), `effects.svg`, `chimney0.gif`, `chimney1.gif`, `northpole.png`, `marker.png`, and Natural Earth 50m countries to a temp dir, then runs `pnpm dlx mapshaper <geojson> -simplify <pct> keep-shapes -o format=geojson` (topology-preserving). Run it.
+- [ ] **Step 2:** `build_map.py <simplified geojson> <out_dir>`: project, drop rings with projected area < 0.02 units², 1-decimal coordinates; tune mapshaper `<pct>` so `gzip -c world.svg | wc -c` <= 150000. Inspect a follow-zoom render for slivers. Record gzipped size.
 - [ ] **Step 3:** `NOTICE`: Google CC BY 4.0 credit with repo link and pinned SHA, Natural Earth public domain note, list of modifications (none to Google art).
 - [ ] **Step 4:** Commit `feat: add tracker assets and world map build`.
 
@@ -167,8 +167,8 @@
 **Interfaces:**
 - `entities.ts`: `findSantaEntities(hass) -> Record<key, entity_id> | null` using `hass.entities` filtered by `platform === "santa_tracker"` and `translation_key`.
 - `santa-tracker-card`: `setConfig`, `set hass`, `getGridOptions() -> {columns: 12, rows: 6, min_columns: 6, min_rows: 4}`, `static getStubConfig() -> {}`, registers `window.customCards` entry. rAF loop (paused when `document.hidden` or disconnected) computes `santaNow` + `legState`; mode from `sensor.santa_status`; camera: world for `pre_flight`/`landed`/unavailable, follow otherwise; `ResizeObserver` for size; tap -> `hass-more-info` event for location entity.
-- `santa-map`: props `camera`, `home`, `visited: StopAttr[]`, `nextStop`, `width`, `height`; renders world SVG via `<use>` at x offsets -1024/0/1024 inside a transformed `<g>` (CSS transition 1.2s, none under reduced motion), labels as absolutely positioned HTML culled by `min <= zoomLevel` and greedy box overlap, home pin, `marker.png` at visited stops, next-stop city label.
-- `santa-sleigh`: props `heading`, `status`; stacks back/santa/front `<img>` for `dirForHeading`; bob keyframes; `effects.svg` sparkles when `at_stop`; tether path + `northpole.png` when `pre_flight`/`landed`.
+- `santa-map`: props `camera`, `home`, `santa: {lat,lng}`, `fromStop`, `recentStops`, `nextStop`, `showTrail`, `width`, `height`; renders world SVG via `<use>` at x offsets -1024/0/1024 inside a transformed `<g>` (transition 1.2s only on world <-> follow switch, none per frame, none under reduced motion); geodesic trail (`#22a528`, 2px, opacity `1 - i/20`, live segment from `fromStop` to Santa, sampled via `interpolate`); `northpole.png` takeoff marker always; labels as absolutely positioned HTML culled by `min <= zoomLevel` and greedy box overlap, home pin, `marker.png` at visited stops, next-stop city label.
+- `santa-sleigh`: props `heading`, `status`; `flying`/`pre_flight`/`landed`: stacks back/santa/front for `dirForHeading` (forced `s` when parked) with site bounce keyframes and `effects.svg` under the santa layer while flying; `at_stop`: sleigh hidden, `chimney{floor(abs(heading)) % 2}.gif`.
 - `santa-panel`: props `status`, values; styles per spec Green panel; collapses when host width < 400px via container query; unavailable -> "Santa's signal is lost".
 - Visited stops: markers come from the `recent_stops` attribute (site's `trailLength = 20`).
 
@@ -182,7 +182,7 @@
 - Create: `frontend/test/visual/{harness.html,mock-hass.ts,card.spec.ts}`, `frontend/playwright.config.ts`
 
 - [ ] **Step 1:** `mock-hass.ts` builds `hass` with `entities`, `states` for the four modes and `zone.home` at Singapore (1.29, 103.85); harness mounts the built card at 480x270 and 1000x562.
-- [ ] **Step 2:** `card.spec.ts`: screenshot per mode x size (`toHaveScreenshot`), plus `renders setup hint without entities` (text "Santa Tracker integration is not set up").
+- [ ] **Step 2:** `card.spec.ts`: freeze time with `page.clock.install({time})` per mode; screenshot per mode x size (`toHaveScreenshot`); one 60x-preview run observed manually for camera lag/drift; plus `renders setup hint without entities` (text "Santa Tracker integration is not set up").
 - [ ] **Step 3:** `pnpm visual --update-snapshots`; inspect each PNG manually against the spec mode table; fix and re-run until correct. Commit `test: add card visual harness`.
 
 ### Task 10: CI, README, release metadata
