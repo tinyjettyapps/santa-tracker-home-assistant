@@ -29,15 +29,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function mount(page: Page, hass: Hass, width: number): Promise<void> {
+type MountOptions = { height?: number; config?: Record<string, unknown> };
+type MountCard = (h: unknown, w: number, height?: number, config?: Record<string, unknown>) => void;
+
+async function mount(page: Page, hass: Hass, width: number, opts: MountOptions = {}): Promise<void> {
   await page.clock.install({ time: NOW });
   await page.clock.pauseAt(NOW);
-  await page.setViewportSize({ width: width + 40, height: Math.round(width * 0.5625) + 40 });
+  await page.setViewportSize({ width: width + 40, height: (opts.height ?? Math.round(width * 0.5625)) + 40 });
   await page.goto("/");
   await page.waitForFunction(() => (window as unknown as { harnessReady?: boolean }).harnessReady);
   await page.evaluate(
-    ([h, w]) => (window as unknown as { mountCard: (h: unknown, w: number) => void }).mountCard(h, w),
-    [hass, width] as const,
+    ([h, w, o]) => (window as unknown as { mountCard: MountCard }).mountCard(h, w, o.height, o.config),
+    [hass, width, opts] as const,
   );
   await page.waitForLoadState("networkidle");
 }
@@ -50,6 +53,27 @@ for (const mode of MODES) {
     });
   }
 }
+
+const SHORT_CARD = { width: 182, height: 248 };
+
+for (const mode of ["flying", "at_stop"] as const) {
+  test(`keeps Santa clear of the panel in a short ${mode} card`, async ({ page }) => {
+    await mount(page, mockHass(mode), SHORT_CARD.width, { height: SHORT_CARD.height });
+    const card = page.locator("santa-tracker-card");
+    const sleigh = await card.locator("santa-sleigh").boundingBox();
+    const panel = await card.locator("santa-panel").boundingBox();
+    expect(sleigh && panel).toBeTruthy();
+    const overlaps = sleigh!.y + sleigh!.height > panel!.y && sleigh!.x + sleigh!.width > panel!.x;
+    expect(overlaps).toBe(false);
+  });
+}
+
+test("shows the village during the flight when village_only is set", async ({ page }) => {
+  await mount(page, mockHass("flying"), 480, { config: { village_only: true } });
+  const card = page.locator("santa-tracker-card");
+  await expect(card.locator("santa-village")).toHaveCount(1);
+  await expect(card.locator("santa-map")).toHaveCount(0);
+});
 
 test("renders setup hint without entities", async ({ page }) => {
   await mount(page, emptyHass(), 480);

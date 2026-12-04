@@ -4,11 +4,12 @@
     <div id="host"></div>
     <script type="module">
       await import("/santa_tracker/santa-tracker-card.js?v=test");
-      window.mountCard = (hass, width) => {
+      window.mountCard = (hass, width, height, config = {}) => {
         const host = document.getElementById("host");
         host.style.width = `${width}px`;
+        host.style.height = height ? `${height}px` : "";
         const card = document.createElement("santa-tracker-card");
-        card.setConfig({});
+        card.setConfig({ type: "custom:santa-tracker-card", ...config });
         card.hass = hass;
         host.replaceChildren(card);
       };

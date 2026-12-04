@@ -26,17 +26,24 @@ export function worldCamera(w: number, h: number, homeLng: number): Camera {
 export type PanelBox = { right: number; top: number };
 export type SleighBox = { halfW: number; halfH: number };
 
-/* Screen x offset that moves Santa into the free area right of the panel when the two would overlap. */
-export function followOffset(w: number, h: number, panel: PanelBox | undefined, sleigh: SleighBox): number {
-  if (!panel || panel.top >= h / 2 + sleigh.halfH || panel.right <= w / 2 - sleigh.halfW) return 0;
+const NO_OFFSET: Point = { x: 0, y: 0 };
+
+/*
+ * Screen offset that moves Santa clear of the panel: into the free area to its right when the sleigh fits
+ * there, otherwise into the band above it, otherwise as far right as the card allows.
+ */
+export function followOffset(w: number, h: number, panel: PanelBox | undefined, sleigh: SleighBox): Point {
+  if (!panel || panel.top >= h / 2 + sleigh.halfH || panel.right <= w / 2 - sleigh.halfW) return NO_OFFSET;
   const x = Math.min((panel.right + w) / 2, w - sleigh.halfW);
-  return Math.max(0, x - w / 2);
+  const sideways = { x: Math.max(0, x - w / 2), y: 0 };
+  if (x - sleigh.halfW >= panel.right || panel.top < 2 * sleigh.halfH) return sideways;
+  return { x: 0, y: panel.top / 2 - h / 2 };
 }
 
-export function followCamera(w: number, _h: number, lat: number, lng: number, offsetX = 0): Camera {
+export function followCamera(w: number, _h: number, lat: number, lng: number, offset = NO_OFFSET): Camera {
   const { x, y } = project(lat, lng);
   const scale = w / ((FOLLOW_SPAN_DEG / 360) * WORLD);
-  return { cx: x - offsetX / scale, cy: y, scale };
+  return { cx: x - offset.x / scale, cy: y - offset.y / scale, scale };
 }
 
 export function nearestWrapX(x: number, cx: number): number {
