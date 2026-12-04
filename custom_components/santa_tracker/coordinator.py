@@ -228,3 +228,6 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
     @callback
     def _on_home_change(self, _event: Event[EventStateChangedData]) -> None:
         self._publish(_now_ms())
+
+
+type SantaConfigEntry = ConfigEntry[SantaCoordinator]

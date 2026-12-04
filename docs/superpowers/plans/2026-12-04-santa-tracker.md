@@ -19,7 +19,7 @@
 - Conventional Commits; no co-author or tool attribution lines.
 - Colours: water `#8ddfdc`, land `#ede7dc`, borders `#cecdc9`, country labels `#666666`, ocean labels `#6da09d`, panel `#00cc81`, panel values `#eefda5`, tether `#22a528`.
 - North Pole `{lat: 84.6, lng: 168}`. Presents split: transit 0.3, in-city 0.7.
-- Minimum HA 2024.11.0 in `hacs.json`; tests run against 2026.10.4.
+- Minimum HA 2025.2.0 in `hacs.json`; tests run against 2026.10.4.
 
 ## Review Focus
 
@@ -41,7 +41,7 @@
 
 - [ ] **Step 1:** `pyproject.toml` with `requires-python = ">=3.14"`, dependency-group `dev`: `pytest-homeassistant-custom-component==0.13.375`, `ruff`, `mypy`; `[tool.pytest.ini_options] asyncio_mode = "auto"`, `testpaths = ["tests"]`. Run `uv sync --python 3.14`.
 - [ ] **Step 2:** Verify APIs exist: `uv run python -c "from homeassistant.components.http import StaticPathConfig; from homeassistant.components.frontend import add_extra_js_url"` -> no output.
-- [ ] **Step 3:** `manifest.json`: `domain`, `name: "Santa Tracker"`, `config_flow: true`, `dependencies: ["frontend", "http"]`, `iot_class: "cloud_polling"`, `integration_type: "service"`, `single_config_entry: true`, `version: "0.1.0"`, `requirements: []`, `codeowners: ["@ShaunLWM"]`, documentation/issue_tracker URLs `https://github.com/ShaunLWM/ha-santa-tracker`. `hacs.json`: `{"name": "Santa Tracker", "homeassistant": "2024.11.0", "render_readme": true}`. `tests/conftest.py`: autouse fixture `auto_enable_custom_integrations`.
+- [ ] **Step 3:** `manifest.json`: `domain`, `name: "Santa Tracker"`, `config_flow: true`, `dependencies: ["frontend", "http"]`, `iot_class: "cloud_polling"`, `integration_type: "service"`, `single_config_entry: true`, `version: "0.1.0"`, `requirements: []`, `codeowners: ["@ShaunLWM"]`, documentation/issue_tracker URLs `https://github.com/ShaunLWM/ha-santa-tracker`. `hacs.json`: `{"name": "Santa Tracker", "homeassistant": "2025.2.0", "render_readme": true}`. `tests/conftest.py`: autouse fixture `auto_enable_custom_integrations`.
 - [ ] **Step 4:** Smoke test `tests/test_setup.py::test_frontend_and_http_set_up`: `await async_setup_component(hass, "frontend", {})` and `"http"` succeed; record the actual `hass.data` key holding extra module URLs for Task 5. `uv run pytest` PASS. Commit `chore: scaffold santa_tracker integration`.
 
 ### Task 2: Pure route math (`geo.py`, `route.py`)

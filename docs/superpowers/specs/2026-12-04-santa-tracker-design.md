@@ -179,5 +179,5 @@ Follow view (mirrors site `StopManager`):
 ## HACS packaging
 
 - One repo, category integration. `hacs.json` with `name`, `render_readme`, `homeassistant` minimum.
-- Minimum HA version: 2024.11.0 (`async_register_static_paths` from 2024.7, card `getGridOptions` from 2024.11); developed against 2026.10.4.
+- Minimum HA version: 2025.2.0 (`async_register_static_paths` from 2024.7, card `getGridOptions` from 2024.11); developed against 2026.10.4.
 - Releases tagged with semver matching `manifest.json` version.

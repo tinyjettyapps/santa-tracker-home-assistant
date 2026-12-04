@@ -1,9 +1,7 @@
 """Coordinator tests: polling, caching, transitions, preview."""
 
-import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -15,30 +13,7 @@ from custom_components.santa_tracker.clock import santa_now
 from custom_components.santa_tracker.const import DOMAIN, INFO_URL
 from custom_components.santa_tracker.coordinator import SantaCoordinator
 
-ROUTE = json.loads((Path(__file__).parent / "fixtures" / "route_trimmed.json").read_text())
-ROUTE_URL = "https://example.test/route-a.json"
-TAKEOFF = 1798106370078
-DURATION = 90_000_000
-MINUTE = 60_000
-
-
-def at(ms: int) -> datetime:
-    return datetime.fromtimestamp(ms / 1000, UTC)
-
-
-def mock_api(aioclient_mock: AiohttpClientMocker, now_ms: int, route_url: str = ROUTE_URL) -> None:
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(
-        INFO_URL,
-        json={
-            "status": "OK",
-            "now": now_ms,
-            "takeoff": TAKEOFF,
-            "duration": DURATION,
-            "route": [route_url],
-        },
-    )
-    aioclient_mock.get(route_url, json=ROUTE)
+from .common import MINUTE, TAKEOFF, at, mock_api
 
 
 def route_calls(aioclient_mock: AiohttpClientMocker) -> int:

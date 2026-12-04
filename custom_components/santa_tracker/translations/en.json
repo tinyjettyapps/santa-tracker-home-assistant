@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Track Santa's Christmas Eve flight. Route data comes from the public Google Santa Tracker API."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Santa Tracker is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "preview": "Preview"
+        },
+        "data_description": {
+          "preview": "Fly the route now instead of on Christmas Eve. 60x runs the 25 hour flight in 25 minutes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "preview": {
+      "options": {
+        "off": "Off",
+        "1x": "Real speed",
+        "60x": "60x speed"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "pre_flight": "Preparing",
+          "flying": "Flying",
+          "at_stop": "Delivering",
+          "landed": "Landed"
+        }
+      },
+      "location": {
+        "name": "Location"
+      },
+      "next_stop": {
+        "name": "Next stop"
+      },
+      "next_stop_arrival": {
+        "name": "Next stop arrival"
+      },
+      "presents_delivered": {
+        "name": "Presents delivered"
+      },
+      "distance_from_home": {
+        "name": "Distance from home"
+      },
+      "arrival_at_home": {
+        "name": "Arrival at home"
+      },
+      "takeoff": {
+        "name": "Takeoff"
+      }
+    }
+  }
+}
