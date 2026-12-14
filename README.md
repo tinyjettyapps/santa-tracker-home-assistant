@@ -8,9 +8,11 @@ Track Santa's Christmas Eve flight from Home Assistant. The integration polls Go
 
 ## Install
 
-1. In HACS, open the menu > **Custom repositories**, add `https://github.com/tinyjettyapps/santa-tracker-home-assistant` with type **Integration**, then download **Santa Tracker**.
+1. In HACS, search for **Santa Tracker** and download it.
 2. Restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and pick **Santa Tracker**.
+
+If the search finds nothing, your HACS catalog may not have refreshed yet. Open the HACS menu > **Custom repositories**, add `https://github.com/tinyjettyapps/santa-tracker-home-assistant` with type **Integration**, then download **Santa Tracker**.
 
 The integration registers the card's JavaScript as a frontend module itself. No dashboard resource needs adding.
 
