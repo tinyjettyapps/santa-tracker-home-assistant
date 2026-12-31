@@ -1,42 +1,18 @@
 """Coordinator tests: polling, caching, transitions, preview."""
 
-from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
-import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.santa_tracker.clock import santa_now
-from custom_components.santa_tracker.const import DOMAIN, INFO_URL
-from custom_components.santa_tracker.coordinator import SantaCoordinator
+from custom_components.santa_tracker.const import INFO_URL
 
-from .common import MINUTE, TAKEOFF, at, mock_api
+from .common import MINUTE, TAKEOFF, at, mock_api, route_calls
 
 BROKEN_URL = "https://example.test/route-b.json"
-
-
-def route_calls(aioclient_mock: AiohttpClientMocker) -> int:
-    return sum(1 for call in aioclient_mock.mock_calls if "example.test" in str(call[1]))
-
-
-@pytest.fixture
-async def make_coordinator(hass: HomeAssistant) -> AsyncIterator:
-    created: list[SantaCoordinator] = []
-
-    async def factory(options: dict | None = None) -> SantaCoordinator:
-        entry = MockConfigEntry(domain=DOMAIN, options=options or {})
-        entry.add_to_hass(hass)
-        coordinator = SantaCoordinator(hass, entry)
-        created.append(coordinator)
-        await coordinator.async_refresh()
-        return coordinator
-
-    yield factory
-    for coordinator in created:
-        await coordinator.async_shutdown()
 
 
 async def test_first_refresh_fetches_route_once(
@@ -121,22 +97,6 @@ async def test_failure_without_cache_raises(
     coordinator = await make_coordinator()
     assert not coordinator.last_update_success
     assert coordinator.update_interval == timedelta(minutes=5)
-
-
-async def test_interval_december_vs_other(
-    hass: HomeAssistant,
-    freezer: FrozenDateTimeFactory,
-    aioclient_mock: AiohttpClientMocker,
-    make_coordinator,
-) -> None:
-    december = TAKEOFF - 60 * MINUTE
-    freezer.move_to(at(december))
-    mock_api(aioclient_mock, december)
-    assert (await make_coordinator()).update_interval == timedelta(minutes=30)
-    july = int(datetime(2026, 7, 1, tzinfo=UTC).timestamp() * 1000)
-    freezer.move_to(at(july))
-    mock_api(aioclient_mock, july)
-    assert (await make_coordinator()).update_interval == timedelta(hours=6)
 
 
 async def test_preview_survives_restart(

@@ -66,7 +66,7 @@ All entities belong to the **Santa** device.
 | `sensor.santa_arrival_at_home` | Timestamp | The stop on the route closest to `zone.home` |
 | `sensor.santa_takeoff` | Timestamp | |
 
-The route is fetched every 30 minutes in December and every 6 hours otherwise, with backoff on errors. Positions between fetches are interpolated locally.
+The API is called every 30 minutes from 20 December (local time) until Santa lands, with backoff on errors. Outside that window the cached route is reused with no network calls; the first install always fetches once. At local midnight on 1 January the card switches back to the village. Positions between fetches are interpolated locally.
 
 ## Preview
 

@@ -2,8 +2,9 @@
 
 import logging
 from bisect import bisect_right
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -36,13 +37,14 @@ _LOGGER = logging.getLogger(__name__)
 
 STORE_VERSION = 1
 STORE_KEY = f"{DOMAIN}.cache"
-DECEMBER_INTERVAL = timedelta(minutes=30)
+SEASON_INTERVAL = timedelta(minutes=30)
 OFF_SEASON_INTERVAL = timedelta(hours=6)
 BACKOFF_BASE = timedelta(minutes=5)
 MAX_BACKOFF_EXPONENT = 7
 PREVIEW_SPEEDS = {"1x": 1.0, "60x": 60.0}
 ROUTE_KEYS = ("id", "city", "region", "location", "arrival", "departure", "presentsDelivered")
 HOME_ZONE = "zone.home"
+SEASON_START = (12, 20)
 
 
 @dataclass(frozen=True)
@@ -61,8 +63,13 @@ def _now_ms() -> int:
     return int(dt_util.utcnow().timestamp() * 1000)
 
 
-def _normal_interval() -> timedelta:
-    return DECEMBER_INTERVAL if dt_util.now().month == 12 else OFF_SEASON_INTERVAL
+def _tz() -> tzinfo:
+    return dt_util.get_default_time_zone()
+
+
+def _next_new_year_ms(santa_ms: int) -> int:
+    year = datetime.fromtimestamp(santa_ms / 1000, _tz()).year
+    return int(datetime(year + 1, 1, 1, tzinfo=_tz()).timestamp() * 1000)
 
 
 def _strip(destinations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -86,7 +93,7 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=_normal_interval(),
+            update_interval=SEASON_INTERVAL,
         )
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, STORE_KEY)
         self._cache: dict[str, Any] | None = None
@@ -109,17 +116,34 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
         if not self._cache_loaded:
             self._cache = await self._store.async_load()
             self._cache_loaded = True
-        try:
-            await self._refresh_cache()
-        except SantaApiError as err:
-            self._on_failure(err)
-            if not self._cache:
-                raise UpdateFailed(str(err)) from err
+        in_season = self._in_season(_now_ms())
+        self.update_interval = SEASON_INTERVAL if in_season else OFF_SEASON_INTERVAL
+        if self._cache is None or in_season:
+            try:
+                await self._refresh_cache()
+            except SantaApiError as err:
+                self._on_failure(err)
+                if not self._cache:
+                    raise UpdateFailed(str(err)) from err
+            else:
+                self._on_success()
         else:
-            self._on_success()
+            self._failures = 0
         assert self._cache is not None
-        self._rebuild_route(self._cache)
-        return self._compute(_now_ms())
+        now = _now_ms()
+        self._rebuild_route(self._cache, now)
+        return self._compute(now)
+
+    def _in_season(self, real_ms: int) -> bool:
+        """The API only has new data from 20 Dec local until Santa lands; else use the cache."""
+        now_ms = real_ms + self._offset_ms
+        local = datetime.fromtimestamp(now_ms / 1000, _tz())
+        if (local.month, local.day) < SEASON_START:
+            return False
+        if self._cache is None:
+            return True
+        takeoff = effective_takeoff(self._cache["takeoff_ms"], now_ms, _tz())
+        return now_ms < takeoff + (self._cache["duration_ms"] or FALLBACK_DURATION_MS)
 
     async def _refresh_cache(self) -> None:
         session = async_get_clientsession(self.hass)
@@ -147,16 +171,16 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
         if self._failures == 0 and self._cache:
             _LOGGER.warning("Santa API unavailable, using cached route: %s", err)
         exponent = min(self._failures, MAX_BACKOFF_EXPONENT)
-        self.update_interval = min(BACKOFF_BASE * 2**exponent, _normal_interval())
+        assert self.update_interval is not None
+        self.update_interval = min(BACKOFF_BASE * 2**exponent, self.update_interval)
         self._failures += 1
 
     def _on_success(self) -> None:
         if self._failures:
             _LOGGER.info("Santa API reachable again")
         self._failures = 0
-        self.update_interval = _normal_interval()
 
-    def _rebuild_route(self, cache: dict[str, Any]) -> None:
+    def _rebuild_route(self, cache: dict[str, Any], real_ms: int) -> None:
         options = self.config_entry.options
         speed = PREVIEW_SPEEDS.get(options.get("preview", "off"))
         started = options.get("preview_started_ms")
@@ -171,8 +195,8 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
             self._clock = ClockParams(offset_ms=self._offset_ms)
             takeoff = effective_takeoff(
                 cache["takeoff_ms"],
-                santa_now(self._clock, _now_ms()),
-                dt_util.get_default_time_zone(),
+                santa_now(self._clock, real_ms),
+                _tz(),
             )
         duration = cache["duration_ms"] or FALLBACK_DURATION_MS
         self._stops = skew_route(parse_destinations(cache["destinations"]), takeoff, duration)
@@ -206,14 +230,24 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
             return None
         return float(lat), float(lng)
 
+    def _next_wakeup(self, santa_ms: int) -> tuple[int, Callable[[datetime], None]] | None:
+        """Next stop boundary; after landing, local New Year for the rollover (never in preview)."""
+        index = bisect_right(self._boundaries, santa_ms)
+        if index < len(self._boundaries):
+            return self._boundaries[index], self._on_transition
+        if self._preview:
+            return None
+        return _next_new_year_ms(santa_ms), self._on_new_year
+
     def _schedule_transition(self, real_ms: int) -> None:
         self._cancel_transition()
-        index = bisect_right(self._boundaries, santa_now(self._clock, real_ms))
-        if index == len(self._boundaries):
+        wakeup = self._next_wakeup(santa_now(self._clock, real_ms))
+        if wakeup is None:
             return
-        fire_ms = to_real(self._clock, self._boundaries[index]) + 1
+        target, action = wakeup
+        fire_ms = to_real(self._clock, target) + 1
         self._unsub_transition = async_track_point_in_utc_time(
-            self.hass, self._on_transition, datetime.fromtimestamp(fire_ms / 1000, UTC)
+            self.hass, action, datetime.fromtimestamp(fire_ms / 1000, UTC)
         )
 
     def _cancel_transition(self) -> None:
@@ -232,6 +266,15 @@ class SantaCoordinator(DataUpdateCoordinator[SantaData]):
     def _on_transition(self, when: datetime) -> None:
         self._unsub_transition = None
         self._publish(max(_now_ms(), int(when.timestamp() * 1000)))
+
+    @callback
+    def _on_new_year(self, when: datetime) -> None:
+        """Move the cached route onto next season's takeoff, returning the card to the village."""
+        self._unsub_transition = None
+        real_ms = max(_now_ms(), int(when.timestamp() * 1000))
+        assert self._cache is not None
+        self._rebuild_route(self._cache, real_ms)
+        self._publish(real_ms)
 
     @callback
     def _on_home_change(self, _event: Event[EventStateChangedData]) -> None:

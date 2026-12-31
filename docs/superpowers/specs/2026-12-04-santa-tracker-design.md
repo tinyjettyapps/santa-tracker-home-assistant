@@ -92,7 +92,7 @@ Every source file stays under 300 lines; split by responsibility.
 
 ### Coordinator (`coordinator.py`)
 
-- Polls `/info` every 30 min in December, every 6 h otherwise.
+- Polls `/info` every 30 min from 20 Dec local until landing. Outside that window, reuses the cached route with no network calls (fetches once if there is no cache) and recomputes locally every 6 h. After landing, schedules a rollover at 1 Jan 00:00 local that rebuilds the route onto next season's takeoff. The API clock offset is not persisted, so after an off-season restart the clock (and the rollover) follows the host clock until the next in-season fetch.
 - Downloads the route only when the route URL changes; persists route + last `/info` with `helpers.storage.Store` so restarts and outages work offline.
 - During flight, no position polling: schedules `async_track_point_in_time` for the next arrival or departure, recomputes state, schedules the next. In preview, schedule times are converted through the clock speed.
 - Recomputes nearest stop when `zone.home` changes.
