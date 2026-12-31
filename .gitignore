@@ -9,3 +9,4 @@ node_modules/
 frontend/test-results/
 frontend/playwright-report/
 .tmp/
+.DS_Store
